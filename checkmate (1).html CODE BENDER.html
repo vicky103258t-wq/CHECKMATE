@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>CHECKMATE – ವಿದ್ಯುತ್ ಕಲಿ</title>
+<style>
+:root{--bg:#FFF9EC;--ink:#1F2340;--mut:#676B84;--card:#fff;--line:#E9E0CC;--yel:#FFC83D;--yeld:#D69800;--grn:#2FAE68;--grnd:#1F7F4A;--red:#D93F45;--org:#FF8A00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Kannada","Nirmala UI",sans-serif;padding-bottom:84px}
+#app{max-width:600px;margin:0 auto;padding:0 14px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #3B6FE0;outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:10px 0}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px}
+.logo i{color:var(--org);font-style:normal}
+.sp{flex:1}
+select{border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;min-height:40px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:99px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.av{width:40px;height:40px;border-radius:50%;border:0;color:#fff;font-weight:800;flex:none}
+.net{font-size:12px;color:var(--mut);margin:-4px 0 10px}
+.net b{color:var(--grnd)}
+h1{font-size:20px;margin:6px 0 12px}
+h2{font-size:16px;margin:18px 0 8px}
+.b{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800;background:var(--yel);box-shadow:0 4px 0 var(--yeld);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yeld)}
+.b.g{background:var(--grn);color:#fff;box-shadow:0 4px 0 var(--grnd)}
+.b.o{background:#fff;box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.b[disabled]{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.row .b{flex:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.pl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;font-weight:700}
+.inp{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;min-height:48px}
+.small{font-size:13px;color:var(--mut)}
+/* map */
+.lvb{background:var(--c);border-radius:16px;padding:10px 14px;margin:18px 0 6px;box-shadow:0 4px 0 rgba(0,0,0,.12);text-align:center}
+.lvb small{display:block;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.75}
+.ndw{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px 0}
+.ndw span{width:130px;font-weight:700;font-size:14px;line-height:1.3}
+.stars{display:block;color:var(--yeld);font-style:normal;letter-spacing:2px}
+.nd{width:74px;height:74px;border-radius:50%;border:0;font-size:26px;font-weight:900;flex:none;display:grid;place-items:center;background:#D9D5CB;color:#8a8678;box-shadow:0 6px 0 #B9B4A6}
+.nd.cur{background:var(--yel);color:var(--ink);box-shadow:0 6px 0 var(--yeld);animation:pu 1.6s ease-out infinite}
+.nd.done{background:#F2B705;color:#fff;box-shadow:0 6px 0 #B98900}
+.nd.sel{outline:4px solid var(--ink);outline-offset:3px}
+@keyframes pu{0%{box-shadow:0 6px 0 var(--yeld),0 0 0 0 rgba(255,200,61,.7)}100%{box-shadow:0 6px 0 var(--yeld),0 0 0 18px rgba(255,200,61,0)}}
+.selc{position:sticky;bottom:84px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 18px rgba(31,35,64,.12)}
+.selc .b{width:100%;margin-top:8px}
+.resume{width:100%;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:12px 14px;font-weight:700}
+/* topic */
+.top{display:flex;align-items:center;gap:8px}
+.back{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:20px;flex:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line);margin:8px -14px 14px;padding:0 14px;scrollbar-width:none}
+.tabs button{white-space:nowrap;background:none;border:0;border-bottom:4px solid transparent;padding:10px 12px;font-weight:600;color:var(--mut);min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--yel);font-weight:800}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--grn);border-radius:9px;transition:width .25s ease-out}
+.info{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px}
+.info p{margin:0;font-size:17px}
+.q{font-weight:800;font-size:17px;margin:4px 0 10px}
+.cv{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px;text-align:center}
+.cv svg{max-width:100%;height:auto}
+.wire{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.swg{cursor:pointer}
+.swg rect{fill:#fff;stroke:#C9C2B0;stroke-width:2}
+.swg:hover rect,.swg:focus-visible rect{stroke:var(--org);stroke-width:3}
+.swg circle{fill:var(--ink)}
+.lev{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.flow{fill:none;stroke:var(--org);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 14;animation:fl .55s linear infinite}
+.flow.bad{stroke:var(--red)}
+@keyframes fl{to{stroke-dashoffset:-15}}
+.glow{animation:gl 1s ease-in-out infinite alternate}
+@keyframes gl{from{opacity:.35}to{opacity:.75}}
+.msg{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
+.msg p{font-weight:400;margin:6px 0 0}
+.msg.ok{background:#E3F6EA;color:#17603A}
+.msg.hint{background:#FFF1CC;color:#6B4A00}
+.sl{display:block;margin:12px 0;font-weight:600}
+.sl input{width:100%;height:36px;accent-color:var(--org)}
+.big{font-size:19px;text-align:center;margin:8px 0}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.op{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:600;min-height:48px}
+.op.ok{border-color:var(--grn);background:#E3F6EA}
+.op.bad{border-color:var(--red);background:#FDE7E8}
+.note{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.note b{display:block}
+.fc{width:100%;min-height:190px;border-radius:18px;border:2px solid var(--line);background:#fff;box-shadow:0 5px 0 var(--line);padding:18px;font-size:19px;font-weight:700}
+.fc.f{background:var(--ink);color:#fff;font-weight:500;font-size:17px;box-shadow:0 5px 0 #000}
+.mm ul{list-style:none;margin:0;padding-left:16px;border-left:2px solid #CFC6AF}
+.mm>ul{border:0;padding:0}
+.mm li{position:relative;padding:5px 0 5px 14px}
+.mm li:before{content:"";position:absolute;left:0;top:22px;width:12px;border-top:2px solid #CFC6AF}
+.mm>ul>li{padding-left:0}.mm>ul>li:before{display:none}
+.pill{display:inline-block;padding:6px 10px;border-radius:10px;background:#fff;border:2px solid var(--line);font-size:14px}
+.pill.r{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:800}
+.pill.t{font-weight:700}.pill.on{background:var(--yel);border-color:var(--yeld)}
+.fin{text-align:center;padding:20px 0}
+.fin .st{font-size:44px;color:var(--yeld);letter-spacing:6px}
+/* tutor */
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.bub{max-width:88%;padding:10px 12px;border-radius:16px;background:#fff;border:2px solid var(--line)}
+.bub.u{align-self:flex-end;background:var(--ink);color:#fff;border-color:var(--ink)}
+.bub img{max-width:160px;border-radius:10px;display:block}
+.bub .mini{margin:8px 6px 0 0;border:2px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;min-height:34px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{white-space:nowrap;border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:14px;min-height:38px}
+.ask{display:flex;gap:6px;align-items:center}
+.ib{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;flex:none;cursor:pointer}
+.ib.on{background:var(--red);color:#fff;border-color:var(--red)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mut)}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pr .nm{flex:1;min-width:0;font-weight:700}
+.mbar{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--org)}
+.dots{display:flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.y{background:var(--grn)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:150px;background:none;border:0;padding:8px 2px 10px;font-size:12px;font-weight:700;color:var(--mut);display:grid;justify-items:center;gap:2px;min-height:64px}
+nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px 0 var(--yel)}
+#ov:not(:empty){position:fixed;inset:0;background:var(--red);color:#fff;z-index:9;overflow:auto;padding:20px}
+#ov .in{max-width:520px;margin:0 auto;color:var(--ink);background:#fff;border-radius:20px;padding:18px}
+.lite *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* CHECKMATE visual refresh: quiet editorial surfaces, electric accent, clearer learning hierarchy */
+:root{--bg:#F3F5F8;--ink:#17243B;--mut:#748196;--card:#FFFFFF;--line:#E0E6EE;--yel:#F4C957;--yeld:#D9AA38;--grn:#267B66;--grnd:#195C4B;--red:#B94A55;--org:#F2A13B;--blue:#4661C7;--blue-soft:#EEF1FC}
+body{background:var(--bg);color:var(--ink);font:16px/1.58 "DM Sans",system-ui,"Noto Sans Kannada","Nirmala UI",sans-serif;letter-spacing:-.01em;padding-bottom:104px}
+#app{max-width:760px;padding:0 20px}
+header{height:68px;padding:0;gap:11px;border-bottom:1px solid var(--line);margin-bottom:13px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:19px;letter-spacing:.08em;font-weight:900}
+.brand-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--ink);color:var(--yel)}
+.brand-mark svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.logo i{font-style:normal;color:var(--org)}
+select{border:1px solid var(--line);border-radius:11px;min-height:40px;padding:6px 11px;background:var(--card);font-size:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-variant-numeric:tabular-nums}
+.av{border-radius:13px;font-size:14px}
+.net{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);margin:0 0 16px;font-size:12px}
+.net b{color:var(--grnd);font-weight:700}
+h1{font-size:26px;line-height:1.2;letter-spacing:-.035em;margin:8px 0 16px;font-weight:800}
+h2{font-size:18px;line-height:1.3;letter-spacing:-.02em;margin:24px 0 10px;font-weight:750}
+.b{background:var(--yel);color:var(--ink);border:1px solid transparent;border-radius:12px;box-shadow:none;min-height:46px;padding:11px 17px;font-size:14px;font-weight:750;transition:background-color .15s ease,transform .15s ease}
+.b:hover{filter:brightness(.97);transform:translateY(-1px)}
+.b:active{transform:translateY(0);box-shadow:none}
+.b.g{background:var(--ink);color:#fff;box-shadow:none}
+.b.g:hover{background:#263957}
+.b.o{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.b[disabled]{opacity:.48;transform:none}
+.row{gap:9px;margin:15px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 5px 20px rgba(23,36,59,.035)}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0;transition:border-color .15s ease,transform .15s ease}
+.pl:hover{border-color:#B8C3D4;transform:translateY(-1px)}
+.inp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.small{font-size:12px;line-height:1.5;color:var(--mut)}
+/* Course cover and candy-map route */
+.maphero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:20px;background:var(--ink);color:#fff;border-radius:24px;padding:24px 26px;margin:4px 0 22px;min-height:208px}
+.maphero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.1);border-radius:50%;right:70px;top:-105px;pointer-events:none}
+.mhcopy{position:relative;z-index:1;max-width:460px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#D0D9EB;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yel)}
+.maphero h1{font-size:clamp(28px,6vw,42px);margin:9px 0 5px;color:#fff}
+.maphero p{margin:0;color:#D1D8E5;font-size:14px;max-width:390px}
+.hero-foot{display:flex;align-items:center;gap:12px;margin-top:18px;max-width:320px}
+.lesson-count{font-size:12px;white-space:nowrap;color:#E4E9F1;font-weight:700;font-variant-numeric:tabular-nums}
+.hero-progress{height:5px;flex:1;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden}
+.hero-progress i{display:block;height:100%;background:var(--yel);border-radius:999px}
+.hero-art{position:relative;z-index:1;display:grid;place-items:center;min-height:130px}
+.hero-art svg{width:176px;max-width:100%;height:auto;overflow:visible}
+.hero-wire{fill:none;stroke:#71809A;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.hero-active{fill:none;stroke:var(--yel);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 10;animation:hero-flow 1s linear infinite}
+@keyframes hero-flow{to{stroke-dashoffset:-11}}
+.hero-bulb{fill:var(--yel);stroke:#fff1b8;stroke-width:4}
+.resume{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:16px;font-weight:750;box-shadow:0 4px 14px rgba(23,36,59,.04)}
+.lvb{display:flex;align-items:baseline;gap:10px;background:transparent;border:0;border-radius:0;padding:0 2px;margin:25px 0 8px;box-shadow:none;text-align:left;color:var(--ink)}
+.lvb small{font-size:10px;letter-spacing:.12em;color:var(--mut);opacity:1}
+.lvb b{font-size:16px;font-weight:800}
+.maptrack{position:relative;padding:2px 0 18px}
+.maptrack:before{content:"";position:absolute;z-index:0;left:50%;top:0;bottom:24px;border-left:2px dashed #D6DDE8;transform:translateX(-1px)}
+.ndw{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:center;justify-content:initial;gap:8px;width:100%;margin:15px 0;transform:none!important}
+.ndw span{grid-column:3;width:auto;max-width:180px;font-size:14px;font-weight:700;line-height:1.4;padding-left:9px}
+.ndw.side-left span{grid-column:1;grid-row:1;text-align:right;padding:0 9px 0 0;justify-self:end}
+.nd{grid-column:2;grid-row:1;justify-self:center;width:66px;height:66px;background:var(--card);border:1px solid #D9E0E9;color:var(--mut);box-shadow:0 5px 0 #D6DDE8;font-size:21px}
+.nd.cur{background:var(--yel);border-color:#E7B93D;color:var(--ink);box-shadow:0 5px 0 #D9AA38;animation:pu 1.8s ease-out infinite}
+.nd.done{background:var(--grn);border-color:var(--grn);color:#fff;box-shadow:0 5px 0 var(--grnd)}
+.nd.lock{background:#E7EAF0;border-color:#E0E4EB;color:#9AA4B3;box-shadow:0 5px 0 #D8DEE8}
+.nd.sel{outline:3px solid var(--ink);outline-offset:3px}
+@keyframes pu{0%{box-shadow:0 5px 0 #D9AA38,0 0 0 0 rgba(244,201,87,.55)}100%{box-shadow:0 5px 0 #D9AA38,0 0 0 15px rgba(244,201,87,0)}}
+.selc{position:sticky;z-index:3;bottom:92px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px 15px;text-align:left;box-shadow:0 10px 28px rgba(23,36,59,.12);display:flex;align-items:center;gap:12px}
+.selc>b{flex:1;font-size:14px}
+.selc .small{max-width:45%}
+.selc .b{width:auto;min-width:104px;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+.top h1{font-size:22px;margin:0}
+.back{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:20px;transition:background-color .15s ease}
+.back:hover{background:var(--blue-soft)}
+.tabs{gap:5px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -20px 19px;padding:0 20px;scrollbar-width:none}
+.tabs button{border:0;border-bottom:2px solid transparent;padding:12px 11px;color:var(--mut);font-size:13px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue);font-weight:800}
+.bar{height:6px;background:#E2E7EF;border-radius:99px;margin:2px 0 20px}
+.bar i{background:var(--blue)}
+.info{align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 7px 22px rgba(23,36,59,.045)}
+.info p{font-size:17px;line-height:1.7}
+.q{font-size:17px;line-height:1.5;margin:6px 0 13px}
+.cv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 8px;box-shadow:0 7px 22px rgba(23,36,59,.045)}
+.msg{border-radius:15px;padding:14px 16px;margin-top:15px;border:1px solid transparent}
+.msg.ok{background:#E9F5F0;color:#215F4E;border-color:#D1E9DF}
+.msg.hint{background:#FFF5DE;color:#755613;border-color:#F1E2B8}
+.sl{margin:15px 0;font-size:14px}
+.sl input{accent-color:var(--blue)}
+.big{font-variant-numeric:tabular-nums}
+.seg{background:#E9EDF3;border-radius:13px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 5px rgba(23,36,59,.12)}
+.op{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:13px;padding:12px 15px;margin:9px 0;text-align:left;transition:border-color .15s ease,background-color .15s ease}
+.op:hover:not(:disabled){border-color:#AAB6C8;background:#FAFBFD}
+.op.ok{border-color:#7AB89F;background:#E9F5F0}
+.op.bad{border-color:#D47D84;background:#FBECEE}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 17px;margin:10px 0;line-height:1.7;box-shadow:0 4px 16px rgba(23,36,59,.035)}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 22px rgba(23,36,59,.07);padding:24px;min-height:220px;line-height:1.7}
+.fc.f{background:var(--ink);border-color:var(--ink);box-shadow:0 7px 22px rgba(23,36,59,.16);color:#fff}
+.mm ul{border-color:#C8D1DE}.mm li:before{border-color:#C8D1DE}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 11px}
+.pill.r{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill.on{background:#FFF3CF;border-color:#E7C35F}
+.fin{padding:30px 12px}
+.fin .st{font-size:38px}
+.chat{gap:10px;margin:16px 0}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 14px;line-height:1.65;box-shadow:0 4px 14px rgba(23,36,59,.035)}
+.bub.u{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bub .mini,.chips button,.ib{background:var(--card);border:1px solid var(--line);border-radius:11px}
+.bub .mini{padding:6px 10px;min-height:34px}
+.chips button{border-radius:999px;padding:6px 13px}
+.ib{width:46px;height:46px}
+.stats{gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 9px}
+.stat b{font-size:22px;font-variant-numeric:tabular-nums}
+.pr{gap:11px;padding:12px 2px;border-color:var(--line)}
+.mbar{background:#E5EAF1;height:7px}
+.mbar i{background:var(--blue)}
+.dots i{width:9px;height:9px}
+nav{position:fixed;z-index:8;left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:min(540px,calc(100% - 24px));padding:5px;background:rgba(255,255,255,.96);border:1px solid #DFE5ED;border-radius:19px;box-shadow:0 9px 28px rgba(23,36,59,.14);justify-content:space-around}
+nav button{flex:1;max-width:none;min-height:56px;padding:6px 3px 5px;border-radius:13px;font-size:11px;color:var(--mut);transition:background-color .15s ease,color .15s ease}
+nav button .ic{width:19px;height:19px}
+nav button[aria-current=page]{color:var(--ink);background:var(--blue-soft);box-shadow:none}
+#ov:not(:empty){background:rgba(15,27,46,.78);backdrop-filter:blur(5px);color:var(--ink);padding:18px;display:grid;place-items:center}
+#ov .in{width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 22px 65px rgba(0,0,0,.2)}
+.lite *{animation:none!important;transition:none!important}
+@media(min-width:700px){#app{padding:0 26px}.maphero{padding:27px 32px}.selc{bottom:94px}}
+@media(max-width:480px){#app{padding:0 14px}header{height:62px}.maphero{grid-template-columns:minmax(0,1fr) 100px;gap:8px;padding:19px 17px;min-height:176px;border-radius:20px}.maphero:after{right:0}.hero-art svg{width:104px}.maphero h1{font-size:29px}.maphero p{font-size:13px}.hero-foot{margin-top:13px}.ndw{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)}.nd{width:58px;height:58px}.ndw span{font-size:13px}.selc{bottom:86px}.tabs{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}
+@media(max-width:350px){.maphero{grid-template-columns:1fr}.hero-art{display:none}.chip{padding:4px 8px}.logo{font-size:17px}.stats{gap:5px}.stat span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.practice-hero{padding:21px 22px;margin:6px 0 23px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:18px;box-shadow:0 6px 22px rgba(23,36,59,.04)}
+.practice-hero .eyebrow{color:var(--mut)}
+.practice-hero h1{font-size:25px;margin:9px 0 6px}
+.practice-hero p{margin:0;color:var(--mut);font-size:14px;max-width:560px}
+.practice-list{display:grid;gap:9px;margin:9px 0 23px}
+.practice-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px rgba(23,36,59,.035)}
+.practice-copy{min-width:0;display:grid;gap:3px}
+.practice-copy b{font-size:14px;line-height:1.35}
+.practice-copy span{font-size:12px;color:var(--mut);line-height:1.4}
+.practice-item .b{flex:none;min-height:40px;padding:8px 13px}
+.head-alarm{width:38px;height:38px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--mut);padding:0;transition:background-color .15s ease,color .15s ease}
+.head-alarm:hover{background:var(--blue-soft);color:var(--ink)}
+.head-alarm .ic{width:18px;height:18px}
+@media(prefers-color-scheme:dark){
+:root{--bg:#0C1320;--ink:#EAF0F8;--mut:#A1AEC2;--card:#141E2D;--line:#2A374A;--yel:#F4C957;--yeld:#98711E;--grn:#2E8B71;--grnd:#1C604F;--red:#D57780;--org:#F2A13B;--blue:#A4B5FF;--blue-soft:#202B44}
+body{background:var(--bg)}
+.maphero{background:#101A2A}.maphero p{color:#C1CBD9}.eyebrow{color:#CED7E4}
+.resume{background:var(--card);color:var(--ink);border-color:var(--line)}
+.maptrack:before{border-color:#344258}
+.nd{background:#182437;border-color:#344258;color:#B5C0D0;box-shadow:0 5px 0 #26354A}
+.nd.cur{background:var(--yel);border-color:var(--yel);color:#17243B;box-shadow:0 5px 0 var(--yeld)}
+.nd.done{background:var(--grn);border-color:var(--grn);color:#fff;box-shadow:0 5px 0 var(--grnd)}
+.nd.lock{background:#1B2638;border-color:#2A374A;color:#77859A;box-shadow:0 5px 0 #202D40}
+.selc{box-shadow:0 10px 28px rgba(0,0,0,.32)}
+.back:hover,.op:hover:not(:disabled){background:#1A2638}
+.bar,.mbar{background:#29364A}
+.msg.ok{background:#1B392F;color:#BDE7D5;border-color:#285242}
+.msg.hint{background:#45381A;color:#F6DF9D;border-color:#615022}
+.op.ok{background:#1B392F;border-color:#397A63}.op.bad{background:#40252D;border-color:#8D505D}
+.pill.on{background:#44391D;border-color:#816A2C;color:#F8E6AF}
+nav{background:rgba(20,30,45,.96);border-color:#2A374A;box-shadow:0 9px 28px rgba(0,0,0,.38)}
+nav button[aria-current=page]{background:var(--blue-soft);color:var(--ink)}
+#ov:not(:empty){background:rgba(0,0,0,.72)}
+}
+/* CHECKMATE landing: bold editorial layout, original tutor demo, high-contrast color */
+:root{--bg:#FFFFFF;--ink:#111111;--mut:#535353;--card:#FFFFFF;--line:#171717;--yel:#FFD928;--yeld:#111111;--grn:#237A55;--grnd:#174C37;--red:#E40024;--org:#F2A13B;--blue:#111111;--blue-soft:#FFF2A6}
+body{background:var(--bg);color:var(--ink);font-family:Arial,system-ui,"Noto Sans Kannada","Nirmala UI",sans-serif;letter-spacing:0;padding-bottom:94px}
+#app{max-width:1120px;padding:0 20px}
+header{height:62px;padding:0 3px;border-bottom:2px solid var(--ink);margin:0;gap:12px}
+.logo{font-size:19px;letter-spacing:-.02em;gap:8px}
+.brand-mark{width:31px;height:31px;background:var(--yel);color:var(--ink);border:2px solid var(--ink);border-radius:8px}
+.logo i{color:var(--red)}
+select{border:2px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);font-weight:700}
+.chip{border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:5px}
+.av{border:2px solid var(--ink);border-radius:6px;color:#fff}
+.net{border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--mut)}
+.b{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--ink);font-weight:800;min-height:46px}
+.b:hover{filter:brightness(.96);transform:translate(-1px,-1px)}
+.b:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.b.g{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--ink)}
+.b.g:hover{background:#333}
+.b.o{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--ink)}
+.card,.pl,.note,.stat,.practice-item,.practice-hero,.resume,.selc,.info,.cv,.fc,.bub{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+.pl:hover{border-color:var(--red)}
+.inp{background:var(--card);border:2px solid var(--ink);border-radius:4px}
+h1,h2{color:var(--ink);letter-spacing:-.035em}
+body.welcome-mode .net{display:none}
+body.welcome-mode #app{max-width:1120px}
+.head-start{min-height:36px;padding:6px 12px;font-size:13px}
+.head-alarm{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;box-shadow:2px 2px 0 var(--ink);color:var(--ink)}
+.welcome{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr);align-items:start;gap:48px;max-width:1100px;margin:64px auto 74px;padding:0 10px}
+.welcome-copy{max-width:520px;padding-top:1px}
+.welcome-kicker{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.welcome h1{font-size:clamp(40px,5.2vw,58px);line-height:1.02;letter-spacing:-.055em;font-weight:900;margin:24px 0 18px;max-width:570px}
+.welcome h1 mark{background:var(--yel);color:var(--ink);padding:0 5px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.welcome-body{font-size:17px;line-height:1.65;color:var(--ink);max-width:520px;margin:0 0 24px}
+.welcome-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.welcome-primary{min-height:54px;padding:12px 20px;font-size:15px}
+.welcome-actions .b{min-height:50px}
+.welcome-foot{font-size:12px;color:var(--mut);margin:22px 0 0;letter-spacing:.01em}
+.demo-shell{align-self:start;overflow:hidden;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);margin-top:0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--bg);padding:11px 14px;font-size:13px;font-weight:800}
+.demo-badge{border:1px solid currentColor;border-radius:999px;padding:3px 8px;font-size:9px;letter-spacing:.08em;white-space:nowrap}
+.demo-main{padding:16px}
+.demo-question{border:2px solid var(--ink);border-radius:4px;padding:10px 12px;display:grid;gap:4px}
+.demo-question small{font-size:11px;color:var(--mut);font-weight:600}
+.demo-question strong{font-size:16px;line-height:1.4}
+.demo-circuit{display:grid;place-items:center;padding:9px 5px 2px}
+.demo-circuit svg{width:min(270px,100%);height:auto}
+.demo-circuit svg path,.demo-circuit svg rect,.demo-circuit svg circle{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.demo-circuit svg rect:nth-of-type(1){fill:var(--ink)}
+.demo-circuit svg rect:nth-of-type(2){fill:var(--red);stroke:var(--ink)}
+.demo-circuit svg circle:nth-of-type(1){fill:var(--yel)}
+.demo-circuit svg .demo-open{stroke:var(--red);stroke-width:3.5}
+.demo-circuit svg circle:nth-of-type(n+2){fill:var(--ink)}
+.demo-hint{background:var(--yel);border:2px solid var(--ink);border-radius:4px;padding:10px 12px}
+.demo-hint small{font-size:10px;font-weight:900;letter-spacing:.1em}
+.demo-hint p{font-size:15px;line-height:1.55;margin:4px 0 0}
+.demo-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:2px dashed #B8B8B8}
+.demo-action .b{min-height:40px;padding:7px 12px;font-size:13px}
+.demo-count{font-family:monospace;font-size:12px;color:var(--mut)}
+.demo-tools{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+.demo-tools button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;background:var(--card);border:0;border-right:1.5px solid var(--ink);font-size:13px;font-weight:750}
+.demo-tools button:last-child{border-right:0}
+.demo-tools button:hover{background:var(--yel)}
+.demo-tools .ic{width:17px;height:17px}
+body:not(.welcome-mode) #app{max-width:920px}
+body:not(.welcome-mode) .maphero,body:not(.welcome-mode) .resume,body:not(.welcome-mode) .maptrack,body:not(.welcome-mode) .selc,body:not(.welcome-mode) .top,body:not(.welcome-mode) .tabs,body:not(.welcome-mode) .bar,body:not(.welcome-mode) .info,body:not(.welcome-mode) .cv,body:not(.welcome-mode) .practice-hero,body:not(.welcome-mode) .practice-list,body:not(.welcome-mode) .seg,body:not(.welcome-mode) .stats,body:not(.welcome-mode) .card,body:not(.welcome-mode) .note,body:not(.welcome-mode) .fc,body:not(.welcome-mode) .mm,body:not(.welcome-mode) .chat,body:not(.welcome-mode) .chips,body:not(.welcome-mode) .ask{max-width:780px;margin-left:auto;margin-right:auto}
+.lvb{color:var(--ink)}
+.lvb small{color:var(--mut)}
+.maptrack:before{border-color:#C8C8C8}
+.nd{border:2px solid var(--ink);border-radius:50%;box-shadow:3px 4px 0 var(--ink);background:var(--card);color:var(--ink)}
+.nd.cur{background:var(--yel);border-color:var(--ink);box-shadow:3px 4px 0 var(--ink)}
+.nd.done{background:var(--grn);border-color:var(--ink);box-shadow:3px 4px 0 var(--ink)}
+.nd.lock{background:#F1F1F1;border-color:#555;box-shadow:3px 4px 0 #555}
+.selc{position:sticky;bottom:92px}
+.tabs button[aria-selected=true]{border-color:var(--red);color:var(--ink)}
+.bar i,.mbar i{background:var(--red)}
+.op{border:1.5px solid var(--ink);border-radius:4px;box-shadow:2px 2px 0 var(--ink)}
+.op.ok{background:#EAF4EC}.op.bad{background:#FFF0F0}
+nav{background:var(--card);border:2px solid var(--ink);border-radius:7px;box-shadow:4px 4px 0 var(--ink)}
+nav button[aria-current=page]{background:var(--yel);color:var(--ink);box-shadow:none;border-radius:4px}
+@media(max-width:850px){.welcome{grid-template-columns:1fr;gap:34px;max-width:620px;margin:44px auto 65px;padding:0 2px}.welcome-copy{max-width:100%}.welcome h1{font-size:clamp(38px,8vw,52px)}.demo-shell{width:100%}}
+@media(max-width:520px){#app{padding:0 14px}header{height:58px}.head-start{min-height:34px;padding:5px 8px;font-size:12px}.welcome{margin:34px auto 58px;gap:28px}.welcome h1{margin:19px 0 14px}.welcome-body{font-size:15px}.demo-main{padding:12px}.demo-tools button{font-size:11px;gap:4px}.demo-head{font-size:12px}.welcome-actions{gap:9px}}
+@media(prefers-color-scheme:dark){
+:root{--bg:#151515;--ink:#F6F6F6;--mut:#B9B9B9;--card:#202020;--line:#F2F2F2;--yel:#FFD928;--yeld:#111;--grn:#31835D;--grnd:#174C37;--red:#F12642;--org:#F2A13B;--blue:#F6F6F6;--blue-soft:#38321A}
+body{background:var(--bg)}
+.demo-shell{border-color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.demo-head{background:#F6F6F6;color:#111}
+.demo-hint{background:#4B4219;color:#FFF5B7}
+.demo-tools button:hover{background:#40391A}
+.maphero{background:#202020}
+.resume,.selc,.card,.note,.stat,.practice-item,.practice-hero,.info,.cv,.fc,.bub{background:var(--card);color:var(--ink)}
+.op.ok{background:#20392C}.op.bad{background:#42252B}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.profile-page{max-width:560px;margin:58px auto 82px;padding:0 4px}
+.profile-page h1{font-size:clamp(32px,5vw,43px);line-height:1.06;margin:18px 0 8px}
+.profile-desc{color:var(--mut);font-size:15px;line-height:1.6;margin:0 0 20px}
+.profile-list{display:grid;gap:8px;margin:0 0 14px}
+.profile-list .pl{margin:0}
+.profile-form{margin:12px 0 14px}
+.profile-samples{width:100%;min-height:44px}
+@media(max-width:520px){.profile-page{margin:37px auto 70px;padding:0 2px}.profile-desc{font-size:14px}}
+:root{--bg:#F5F4EE;--ink:#193B39;--mut:#667C79;--card:#FFFEFA;--line:#DDE6E1;--yel:#E8BD78;--yeld:#C99753;--grn:#2E8279;--grnd:#1F625D;--red:#B85D53;--org:#D77E60;--blue:#46617E;--blue-soft:#EDF2EF}
+body{background:var(--bg);color:var(--ink)}
+.brand-mark{background:#193B39;color:#F4D59E}
+.b{background:#E8BD78;color:#193B39}
+.b.g{background:#193B39;color:#fff}
+.b.o{background:#FFFEFA;border-color:#DDE6E1;color:#193B39}
+.maphero{background:#193B39}
+.hero-active{stroke:#E8BD78}.hero-bulb{fill:#E8BD78}
+.home-intro{background:#E9F0EB;border:1px solid #D7E5DE;border-left:5px solid #2E8279;border-radius:20px;padding:20px 22px;margin:6px 0 20px}
+.home-intro h1{margin:12px 0 8px}
+.home-intro p{color:var(--mut);margin:0 0 16px;max-width:560px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.tool-tile{min-width:0;min-height:96px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;font-weight:750;transition:border-color .15s ease,background-color .15s ease}
+.tool-tile:hover{border-color:#86AAA0;background:#F7FAF6}
+.tool-tile .ic{color:#2E8279}
+.home-note{font-size:13px;color:var(--mut);background:transparent;box-shadow:none;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0}
+.transcript{display:block;width:100%;min-height:108px;resize:vertical;margin:5px 0 12px;line-height:1.55}
+.checkline{display:flex;align-items:center;gap:9px;font-size:14px;margin:12px 0;min-height:32px}
+.checkline input{width:18px;height:18px;accent-color:#2E8279}
+.photo-picks{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.photo-picks label{cursor:pointer}
+.photo-preview{border:1px solid var(--line);border-radius:17px;padding:12px;background:var(--card);margin:14px 0}
+.photo-preview img{display:block;max-width:100%;max-height:300px;object-fit:contain;margin:auto}
+.photo-preview figcaption{font-size:12px;color:var(--mut);margin-top:8px;overflow-wrap:anywhere}
+.practice-item{border:1px solid var(--line);border-radius:15px;background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.practice-item b{min-width:0}
+.practice-item .b{flex:none}
+.privacy-banner{position:fixed;z-index:8;left:50%;bottom:78px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 10px 32px rgba(25,59,57,.16)}
+.privacy-banner p{margin:3px 0 0;font-size:12px;color:var(--mut)}
+.privacy-banner .b{min-height:38px;padding:8px 11px;font-size:12px}
+.privacy-banner b{font-size:13px}
+.top{gap:12px}
+@media(max-width:520px){#app{padding:0 15px}header .chip{display:none}.maphero{grid-template-columns:minmax(0,1fr) 92px;padding:20px 16px;gap:8px;min-height:190px}.hero-art svg{width:95px}.maphero:after{right:-70px}.home-intro{padding:18px}.privacy-banner{grid-template-columns:1fr 1fr;bottom:72px}.privacy-banner>div{grid-column:1/-1}.privacy-banner .b{white-space:normal}.tool-grid{gap:8px}.tool-tile{padding:12px;min-height:88px}}
+@media(prefers-color-scheme:dark){:root{--bg:#111B1A;--ink:#E8F0EC;--mut:#A7B9B2;--card:#1A2927;--line:#30433F;--yel:#D5AB6D;--yeld:#A77C43;--grn:#68B4A5;--grnd:#357C70;--red:#D0786E;--org:#DF9276;--blue:#A4B5D2;--blue-soft:#253431}.home-intro,.tool-tile,.photo-preview,.practice-item,.card,.selc,.resume,.note,.info,.cv,.op,.fc,.stat,.pl,.inp,.chip,.privacy-banner,.back,.ib{background:var(--card);color:var(--ink);border-color:var(--line)}.home-intro{background:#20332F;border-left-color:#68B4A5}.tool-tile:hover{background:#223632}.maphero,.resume{background:#193B39;color:#fff}.net{background:var(--card)}.op.ok{background:#21392F}.op.bad{background:#422C2A}.msg.ok{background:#203A31;color:#A8DEC0}.msg.hint{background:#423827;color:#F3D89B}.pill.r{background:#E8F0EC;color:#193B39}}
+:root{--bg:#FFFFFF;--ink:#202846;--mut:#69738A;--card:#FFFFFF;--line:#E3E7F0;--yel:#EEF0FF;--yeld:#C6CCF4;--grn:#6575DE;--grnd:#4A59B8;--red:#D87469;--org:#7968D7;--blue:#5265C9;--blue-soft:#F1F2FF}
+html,body,#app{background:#FFFFFF!important;color:#202846!important}
+header,.net,nav{background:#FFFFFF!important}
+header{gap:7px}
+.logo{font-size:17px;letter-spacing:.045em;color:#202846}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:#6C5CE7!important;color:#FFFFFF!important;border:0!important}
+.net{border-color:#E3E7F0;color:#69738A}
+.net b{color:#5265C9}
+.maphero{background:#F6F7FF!important;color:#202846!important;border:1px solid #E7EAF7;box-shadow:none}
+.maphero h1{color:#202846!important}
+.maphero p{color:#606B84!important}
+.maphero:after{border-color:rgba(82,101,201,.12)}
+.eyebrow{color:#616B88}
+.hero-wire{stroke:#C5CCE0}.hero-active{stroke:#7968D7}.hero-bulb{fill:#F0B66A}
+.resume,.selc{background:#FFFFFF!important;color:#202846!important;border-color:#E3E7F0}
+.b{background:#6C5CE7;color:#FFFFFF}
+.b:hover{filter:brightness(.96)}
+.b.g{background:#4D5FC4;color:#FFFFFF}
+.b.o{background:#FFFFFF!important;color:#283351!important;border:1px solid #DDE2EF!important}
+.home-intro{background:#F3F4FF!important;border-color:#E3E6FA!important;border-left-color:#7465DE!important}
+.home-intro p{color:#69738A}
+.tool-tile,.photo-preview,.practice-item,.card,.note,.info,.cv,.op,.fc,.stat,.pl,.inp,.chip,.privacy-banner,.back,.ib{background:#FFFFFF!important;color:#202846!important;border-color:#E3E7F0!important}
+.tool-tile:hover{background:#F7F8FF!important;border-color:#C8CEF0!important}
+.tool-tile .ic,.checkline input{color:#6C5CE7;accent-color:#6C5CE7}
+.privacy-banner{background:#FFFFFF!important;color:#202846!important;border-color:#E3E7F0!important;box-shadow:0 12px 34px rgba(48,57,105,.13)}
+.privacy-banner p{color:#69738A!important}
+.privacy-banner .b{color:#283351}
+.pill.r{background:#EEF0FF!important;color:#343F72!important;border-color:#DDE1FA!important}
+nav{border-color:#E3E7F0!important}
+nav button[aria-current=page]{color:#4D5FC4;box-shadow:inset 0 3px 0 #7968D7}
+.mark,mark{background:#EEF0FF;color:#303B69}
+@media(max-width:520px){header{gap:6px}.logo{font-size:14px;letter-spacing:.035em}.brand-mark{width:27px;height:27px}}
+@media(prefers-color-scheme:dark){:root{--bg:#FFFFFF;--ink:#202846;--mut:#69738A;--card:#FFFFFF;--line:#E3E7F0;--yel:#EEF0FF;--yeld:#C6CCF4;--grn:#6575DE;--grnd:#4A59B8;--red:#D87469;--org:#7968D7;--blue:#5265C9;--blue-soft:#F1F2FF}html,body,#app,header,.net,nav,.maphero,.resume,.selc,.privacy-banner,.card,.note,.info,.cv,.fc,.tool-tile,.practice-item,.stat,.pl,.inp,.chip,.photo-preview,.op,.back,.ib{background:#FFFFFF!important;color:#202846!important;border-color:#E3E7F0!important}.maphero{background:#F6F7FF!important}.home-intro{background:#F3F4FF!important;color:#202846!important;border-color:#E3E6FA!important;border-left-color:#7465DE!important}.msg.ok{background:#EDF7F3;color:#235B4C}.msg.hint{background:#FFF5E8;color:#80592A}.op.ok{background:#EDF7F3!important}.op.bad{background:#FFF0ED!important}.privacy-banner p{color:#69738A!important}}
+.privacy-banner{width:min(720px,calc(100% - 32px));grid-template-columns:minmax(0,1fr) max-content max-content;gap:10px}
+.privacy-banner .b:not(.o){background:#6C5CE7!important;color:#FFFFFF!important;border-color:#5545CF!important}
+.privacy-banner .b.o{background:#FFFFFF!important;color:#283351!important}
+header{width:100%;min-width:0;overflow:hidden}
+header .logo{flex:none;white-space:nowrap}
+header .sp{flex:1 1 4px;min-width:4px}
+header select{flex:0 1 auto;min-width:0;max-width:110px}
+header .head-start{flex:0 1 auto;max-width:140px;white-space:nowrap}
+.welcome{max-width:1080px;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);align-items:stretch;gap:24px;margin:34px auto 72px;padding:0 4px}
+.welcome-copy{max-width:none;padding:30px 32px;background:#F7F8FF;border:1px solid #E7EAF7;border-radius:22px}
+.welcome-kicker{border:1px solid #DDE2F3;border-radius:8px;background:#FFFFFF;padding:6px 10px;font-size:10px;letter-spacing:.1em;color:#465181}
+.welcome h1{max-width:13ch;font-size:clamp(34px,4.3vw,49px);line-height:1.08;letter-spacing:-.045em;margin:19px 0 14px;font-weight:850}
+.welcome-body{max-width:43ch;font-size:16px;line-height:1.65;color:#5E6881;margin:0 0 22px}
+.welcome-actions{gap:10px}
+.welcome-actions .b{border-radius:12px;min-height:48px}
+.welcome-foot{border-top:1px solid #E3E7F0;padding-top:12px;margin:18px 0 0;font-size:12px;color:#69738A}
+.welcome-route{align-self:stretch;background:#FFFFFF;border:1px solid #E3E7F0;border-radius:22px;padding:22px 23px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.route-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#4C587B;font-size:11px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+.route-total{background:#F0F1FF;color:#4A50A0;border-radius:999px;padding:6px 9px;white-space:nowrap;letter-spacing:0;font-size:11px}
+.route-list{list-style:none;padding:0;margin:18px 0;display:grid;gap:9px}
+.route-list li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:11px;border:1px solid #EAECF4;border-radius:14px;background:#FFFFFF;padding:12px}
+.route-index{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#F0F1FF;color:#574CC0;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}
+.route-list b{display:block;font-size:14px;line-height:1.35;color:#202846}
+.route-list small{display:block;margin-top:3px;color:#778099;font-size:11px}
+.route-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #E8EAF2;padding-top:13px;color:#65708A;font-size:13px;font-weight:750}
+.route-footer svg{width:34px;height:34px}
+@media(max-width:760px){header .head-start{display:none!important}.welcome{grid-template-columns:minmax(0,1fr);max-width:650px;gap:14px;margin:22px auto 60px}.welcome-copy{padding:24px}.welcome-route{padding:19px}.welcome h1{font-size:clamp(32px,7vw,44px)}}
+@media(max-width:520px){header .head-start{display:none!important}.welcome{margin:18px auto 58px;gap:12px}.welcome-copy{padding:20px 17px;border-radius:18px}.welcome h1{font-size:34px;max-width:14ch}.welcome-body{font-size:15px}.route-list li{padding:10px}.privacy-banner{grid-template-columns:1fr 1fr;bottom:72px;width:calc(100% - 24px)}.privacy-banner>div{grid-column:1/-1}.privacy-banner .b{white-space:normal}}
+@media(prefers-color-scheme:dark){.welcome-copy,.welcome-route,.route-list li{background:#FFFFFF!important;color:#202846!important;border-color:#E3E7F0!important}.welcome-body,.welcome-foot,.route-footer{color:#69738A!important}.route-list b{color:#202846!important}.privacy-banner .b:not(.o){background:#6C5CE7!important;color:#FFFFFF!important}}
+.setting-check{display:flex;align-items:flex-start;gap:10px;padding:12px 0;font-size:14px;font-weight:650;line-height:1.45}.setting-check input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:#6C5CE7}.latest-paper{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.latest-paper .b{display:inline-flex;max-width:100%;white-space:normal;text-align:center}.latest-paper p{margin:9px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" role="alertdialog" aria-live="assertive"></div>
+<script>
+/* CHECKMATE - Karnataka Class 8 Science, Electricity. Original content. Order of every text: [Kannada, Kanglish, English] */
+const U={
+practiceTab:['ಅಭ್ಯಾಸ','Abhyasa','Practice'],practiceTitle:['ನಿನಗೆ ಬೇಕಾದ ವಿಷಯಗಳನ್ನು ಮತ್ತೆ ಅಭ್ಯಾಸ ಮಾಡು','Ninge bekada vishayagalannu matte abhyasa maadu','Practise the ideas you need most'],practiceSub:['ತಪ್ಪಿದ ಪ್ರಶ್ನೆಗಳನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು. ಪ್ರತಿ ತಪ್ಪು ಮುಂದಿನ ಬಾರಿ ಉತ್ತಮವಾಗಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.','Tappida prashnegalannu matte prayatnisu. Prati tappu mundina baari uttamavagalu sahaya maadutte.','Retry questions you missed. Each mistake helps you do better next time.'],reviewNeeded:['ಮತ್ತೆ ನೋಡಬೇಕಾದ ವಿಷಯಗಳು','Matte nodabekada vishayagalu','Ready to review'],
+homeNav:['ಮನೆ','Mane','Home'],voiceTitle:['ಧ್ವನಿಯಲ್ಲಿ ಕೇಳು','Voice-nalli kelu','Ask by voice'],photoTitle:['ಫೋಟೋದಿಂದ ಕೇಳು','Photo inda kelu','Ask by photo'],quizTitle:['ಪ್ರಶ್ನಾವಳಿ','Prashnavali','Quizzes'],offlineTitle:['ಆಫ್‌ಲೈನ್ ಕಲಿಕೆ','Offline kalike','Offline learning'],savedLessons:['ಉಳಿಸಿದ ಪಾಠಗಳು','Ulisida paathagalu','Saved lessons'],saveChapter:['ಪಾಠ ಉಳಿಸು','Paatha ulisu','Save lesson'],removeSaved:['ತೆಗೆದುಹಾಕು','Tegeduhaku','Remove'],noSaved:['ಇನ್ನೂ ಯಾವುದೇ ಪಾಠ ಉಳಿಸಿಲ್ಲ.','Innu yaava paatha ulisilla.','No lessons saved yet.'],offlineNote:['ಪಾಠಗಳು ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಬೇರೆ ಸಾಧನಕ್ಕೆ ಸಿಂಕ್ ಆಗುವುದಿಲ್ಲ.','Paathagalu ee phone-nalle uliyutte. Bere device-ge sync aagalla.','Lessons stay on this phone; they do not sync to another device.'],onlineStatus:['ಇಂಟರ್ನೆಟ್ ಸ್ಥಿತಿ','Internet sthiti','Connection status'],questionLabel:['ನಿನ್ನ ಪ್ರಶ್ನೆ','Ninna prashne','Your question'],hintMode:['ಸುಳಿವು','Soochane','Hint'],solutionMode:['ಉತ್ತರ','Uttara','Solution'],explainMode:['ವಿವರಿಸು','Vivarisu','Explain'],autoAsk:['ನಾನು ಮಾತನಾಡಿದ ಮೇಲೆ ತಾನೇ ಕೇಳು','Naanu maatadida mele taane kelu','Ask when I stop speaking'],readAloud:['ಉತ್ತರವನ್ನು ಜೋರಾಗಿ ಓದು','Uttara joragi odu','Read the answer aloud'],askTutor:['ಗುರುವನ್ನು ಕೇಳು','Guru-vannu kelu','Ask the tutor'],takePhoto:['ಫೋಟೋ ತೆಗೆಯು','Photo tegedu','Take a photo'],choosePhoto:['ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆಮಾಡು','Gallery inda aarisu','Choose from gallery'],photoGuidance:['ಫೋನ್ ನೇರವಾಗಿ ಹಿಡಿದು, ಒಂದೇ ಪ್ರಶ್ನೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯು. ಹೆಸರು ಅಥವಾ ಮುಖ ಕಾಣದಂತೆ ನೋಡಿಕೊ.','Phone-na straight-aagi hididu, onde prashneya clear photo tegedu. Hesaru athava mukha kaanadante nodiko.','Hold the phone straight and take a clear photo of one question. Keep names and faces out.'],photoLimit:['ಫೋಟೋ ಓದಲು AI ಸೇವೆ ಬೇಕು. ಈಗ ಪ್ರಶ್ನೆಯನ್ನು ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಬಹುದು.','Photo odalu AI service beku. Eega prashneyannu kelage type maadabahudu.','Reading photos needs the secure AI service. For now, type the question below.'],tutorLimit:['ಈಗ ಈ ಪುಟದ ಪಾಠದ ಟಿಪ್ಪಣಿಗಳಿಂದ ಮಾತ್ರ ಉತ್ತರಿಸುತ್ತದೆ. ಲೈವ್ AI ಇನ್ನೂ ಜೋಡಿಸಿಲ್ಲ.','Eega ee page-na lesson notes inda maatra uttara kodutte. Live AI innu connect aagilla.','For now, answers come only from the lesson notes on this page. Live AI is not connected yet.'],
+homeTitle:['ನಮಸ್ಕಾರ','Namaskara','Welcome'],
+learn:['ಕಲಿ','Kali','Learn'],tutor:['ಗುರು','Guru','Tutor'],alarm:['ಅಲಾರಂ','Alarm','Alarm'],prog:['ಪ್ರಗತಿ','Pragati','Progress'],
+courseEyebrow:['ಕರ್ನಾಟಕ · 8ನೇ ತರಗತಿ · ವಿಜ್ಞಾನ','Karnataka · Class 8 · Science','Karnataka · Class 8 · Science'],courseTitle:['ವಿದ್ಯುತ್','Vidyut','Electricity'],courseSub:['ಸರಳ ಮಂಡಲಗಳಿಂದ ವಿದ್ಯುತ್‌ನ ಉಷ್ಣ ಹಾಗೂ ಕಾಂತೀಯ ಪರಿಣಾಮಗಳವರೆಗೆ, ಪ್ರಯೋಗಿಸಿ ಕಲಿಯು.','Sarala circuit-galinda vidyut-na heat mattu magnetic effects varege, prayogisi kali.','Explore simple circuits and the heating and magnetic effects of electricity through short experiments.'],welcomeLead:['ವಿದ್ಯುತ್ ಅನ್ನು ಸರಳವಾಗಿ ಅರ್ಥಮಾಡಿಕೊ','Vidyut-na saralavagi artha maadiko','Understand electricity clearly'],welcomeHighlight:['ನಿನ್ನದೇ ಭಾಷೆಯಲ್ಲಿ.','Ninna bhaasheyalli.','in your own language.'],welcomeTitle:['ಒಂದೊಂದು ಕಲ್ಪನೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ ವಿದ್ಯುತ್ ಕಲಿಯು.','Ondondu idea-na test maadi electricity kali.','Learn electricity by testing one idea at a time.'],welcomeBody:['ಸರಳ ಮಂಡಲದಿಂದ ಶುರುಮಾಡು. ಸುರಕ್ಷಿತ ಸಂವಾದಾತ್ಮಕ ಮಾದರಿಗಳಲ್ಲಿ ಉಷ್ಣ ಹಾಗೂ ಕಾಂತೀಯ ಪರಿಣಾಮಗಳನ್ನು ನೋಡಿ.','Simple circuit inda shuru maadu. Safe interactive models-nalli heat mattu magnetic effect nodi.','Start with a simple circuit. Explore heating and magnetism in safe interactive models.'],pathLabel:['ಅಧ್ಯಾಯದ ಪಥ','Adhyayada haadi','CHAPTER PATH'],pathLessons:['ಆಯ್ದ ಪಾಠಗಳು','Aayda paathagalu','selected lessons'],mockTest:['ಅಧ್ಯಾಯದ ಮಾದರಿ ಪರೀಕ್ಷೆ','Adhyayada model test','Chapter mock test'],quizNote:['ಈ ಅಧ್ಯಾಯದ ಪ್ರಶ್ನೆಗಳು ಸ್ವಂತ ಅಭ್ಯಾಸಕ್ಕಾಗಿ; ಮಾದರಿ ಪತ್ರಿಕೆಯಿಂದ ನಕಲಿಸಿದವುಗಳಲ್ಲ.','Ee chapter questions original practice-gagi; model paper inda copy maadiddu alla.','These are original chapter practice questions, not copied from the model paper.'],quizQuick:['ಆಯ್ದ 5 ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ','Aayda 5 questions practice','Selected 5-question review'],latestPaper:['2026ರ ವಿಜ್ಞಾನ ಮಾದರಿ ಪ್ರಶ್ನೆಪತ್ರಿಕೆ','2026ra science model question paper','2026 Science model paper'],latestPaperNote:['ಇದು ಮಾದರಿ ಪ್ರಶ್ನೆಪತ್ರಿಕೆ; ನಿಜವಾದ ವರ್ಷದ ಪರೀಕ್ಷಾ ಪತ್ರಿಕೆ ಎಂದು ದೃಢಪಡಿಸಿಲ್ಲ. ಹೊರಗಿನ ತಾಣದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ.','Idu model paper; nijavaada year exam paper endu confirm maadilla. Bere site-nalli tereyutte.','A model paper, not verified as an actual exam paper; opens an external site.'],dailyPractice:['ದಿನದ ಅಭ್ಯಾಸ (DPP)','Dinada abhyasa (DPP)','Daily practice (DPP)'],flashHome:['ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳು','Flash cards','Flash cards'],voiceSupport:['ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಲಭ್ಯವಿದ್ದರೆ ಉತ್ತರವನ್ನು ಓದುತ್ತದೆ. ಕೇಳದಿದ್ದರೆ ಫೋನ್‌ನ ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ ಕನ್ನಡ ಸಕ್ರಿಯಗೊಳಿಸಿ.','Phone-nalli Kannada voice iddare uttara odutte. Kelisadiddare phone settings-nalli Kannada speech on maadi.','The phone reads answers when a Kannada voice is available. If silent, enable Kannada speech in phone settings.'],getStarted:['ಕಲಿಯಲು ಶುರುಮಾಡು','Kaliyalu shuru maadu','Start learning'],demoHeading:['CHECKMATE ಗುರು · ವಿದ್ಯುತ್','CHECKMATE Guru · Vidyut','CHECKMATE Tutor · Electricity'],demoQuestion:['ಬಲ್ಬ್ ಏಕೆ ಬೆಳಗುತ್ತಿಲ್ಲ?','Bulb yaake belaguttilla?','Why is the bulb still off?'],hintLabel:['ಸುಳಿವು','Soochane','HINT'],demoHint1:['ಸ್ವಿಚ್‌ನಿಂದ ತಂತಿಯ ಹಾದಿಯನ್ನು ಅನುಸರಿಸು. ಬಲ್ಬ್ ಮೂಲಕ ಬ್ಯಾಟರಿಗೆ ಹಿಂತಿರುಗುವ ಪೂರ್ಣ ಸುತ್ತು ಇದೆಯೇ?','Switch inda tantiyada haadi follow maadu. Bulb moolaka battery-ge hindiruguva poorna suttu ideya?','Trace the wire from the switch. Is there a complete loop through the bulb and back to the battery?'],demoHint2:['ಸ್ವಿಚ್ ತೆರೆದಿದೆ. ಅದನ್ನು ಮುಚ್ಚಿದರೆ ದಾರಿ ಪೂರ್ಣವಾಗಿ ಬಲ್ಬ್ ಬೆಳಗುತ್ತದೆ.','Switch open ide. Adannu close maadidare daari poornavagi bulb belagutte.','The switch is open. Close it to complete the path and light the bulb.'],hintNext:['ಮುಂದಿನ ಸುಳಿವು','Mundina soochane','Next hint'],demoLabel:['ಉದಾಹರಣೆ ಪಾಠ','Udaharane paatha','SAMPLE LESSON'],welcomeFoot:['ಉಚಿತ · ಇಮೇಲ್ ಬೇಡ · ಕಡಿಮೆ ಡೇಟಾಕ್ಕೆ ಸಿದ್ಧಪಡಿಸಲಾಗಿದೆ','Uchita · email beda · kadime data-ge siddhapadisalagide','Free · no email · designed for low data'],howWorks:['ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ','Hege kelasa maadutte','How it works'],type:['ಟೈಪ್','Type','Type'],
+who:['ಯಾರು ಓದುತ್ತಿದ್ದೀರಿ?','Yaaru oduttiddiri?','Who is studying?'],nick:['ಅಡ್ಡಹೆಸರು','Adda hesaru','Nickname'],add:['ಸೇರಿಸು','Serisu','Add'],
+priv:['ಅಡ್ಡಹೆಸರು ಮಾತ್ರ ಸಾಕು. ಫೋನ್ ನಂಬರ್ ಬೇಡ. ಎಲ್ಲವೂ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.','Adda hesaru maatra saaku. Phone number beda. Ellavu ee phone-nalle uliyutte.','Only a nickname. No phone number. Everything stays on this phone.'],
+sample:['ಮಾದರಿ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಸೇರಿಸು','Sample students serisu','Add sample learners'],
+start:['ಪ್ರಾರಂಭಿಸು','Shuru maadu','Start'],cont:['ಮುಂದುವರಿಸು','Munduvarisu','Continue'],check:['ಪರೀಕ್ಷಿಸು','Check maadu','Check'],why:['ಏಕೆ?','Yaake?','Why?'],
+retry:['ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು','Matte try maadu','Try again'],ans:['ಉತ್ತರ ತೋರಿಸು','Uttara torisu','See answer'],right:['ಸರಿ! ಚೆನ್ನಾಗಿದೆ.','Sari! Chennagide.','Correct! Well done.'],
+hOpen:['ಪ್ರವಾಹ ಹರಿಯಲು ಪೂರ್ಣ ಸುತ್ತು ಬೇಕು. ಬಲ್ಬ್ ಮೂಲಕ ಹೋಗುವ ದಾರಿಯನ್ನು ಮುಚ್ಚಿ.','Pravaha hariyalu poorna suttu beku. Bulb moolaka hoguva daariyannu close maadi.','Current needs a complete loop. Close the path that goes through the bulb.'],
+hShort:['ಬಲ್ಬ್ ಇಲ್ಲದ ದಾರಿ ಮುಚ್ಚಿದೆ. ಎಲ್ಲ ಪ್ರವಾಹ ಅಲ್ಲಿಂದ ಹೋಗಿ ಬಲ್ಬ್ ಅನ್ನು ತಪ್ಪಿಸುತ್ತದೆ.','Bulb illada daari close aagide. Ella pravaha allinda hogi bulb-annu tappisutte.','A path with no bulb is closed. All the current takes it and skips the bulb.'],
+tapSw:['ಸ್ವಿಚ್ ಒತ್ತಿ, ಬಲ್ಬ್ ಬೆಳಗಿಸಿ.','Switch otti, bulb belagisi.','Tap the switches to light the bulb.'],
+lesson:['ಪಾಠ','Paatha','Lesson'],dpp:['ಅಭ್ಯಾಸ (DPP)','Abhyasa (DPP)','Practice (DPP)'],notes:['ಟಿಪ್ಪಣಿ','Notes','Notes'],flash:['ಫ್ಲಾಶ್ ಕಾರ್ಡ್','Flash card','Flash cards'],mind:['ಮೈಂಡ್ ಮ್ಯಾಪ್','Mind map','Mind map'],
+dl:['ಡೌನ್‌ಲೋಡ್','Download','Download'],done:['ಪಾಠ ಮುಗಿಯಿತು!','Paatha mugiyitu!','Lesson complete!'],toMap:['ನಕ್ಷೆಗೆ ಹಿಂತಿರುಗು','Map-ge vapas','Back to map'],
+soon:['ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತದೆ','Bega barutte','Coming soon'],locked:['ಮೊದಲು ಹಿಂದಿನ ಪಾಠ ಮುಗಿಸಿ','Modalu hindina paatha mugisi','Finish the previous lesson first'],
+tapFlip:['ತಿರುಗಿಸಲು ಕಾರ್ಡ್ ಒತ್ತಿ','Tirugisalu card otti','Tap the card to flip it'],next:['ಮುಂದೆ','Munde','Next'],prev:['ಹಿಂದೆ','Hinde','Back'],
+score:['ಮೊದಲ ಪ್ರಯತ್ನದಲ್ಲಿ ಸರಿ','Modala prayatnadalli sari','Correct on first try'],again:['ಮತ್ತೆ ಅಭ್ಯಾಸ ಮಾಡು','Matte abhyasa maadu','Practise again'],
+wrongRe:['ತಪ್ಪಾಯಿತು, ಪರವಾಗಿಲ್ಲ. ಈ ಪ್ರಶ್ನೆ ಮತ್ತೆ ಬರುತ್ತದೆ.','Tappaytu, paravagilla. Ee prashne matte barutte.','Not quite, and that is okay. This question will come again.'],
+ask:['ನಿನ್ನ ಸಂದೇಹ ಕೇಳು','Ninna doubt kelu','Ask your doubt'],send:['ಕಳುಹಿಸು','Kalisu','Send'],
+hi:['ನಮಸ್ಕಾರ! ನಾನು ಮಿಂಚು. ವಿದ್ಯುತ್ ಅಧ್ಯಾಯದ ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳು.','Namaskara! Naanu Minchu. Vidyut chapter bagge enu bekadru kelu.','Hello! I am Minchu. Ask me anything about the Electricity chapter.'],
+unsure:['ಇದು ನನಗೆ ಖಚಿತವಾಗಿ ಗೊತ್ತಿಲ್ಲ. ತಪ್ಪು ಹೇಳುವುದಕ್ಕಿಂತ ನಿನ್ನ ಶಿಕ್ಷಕರನ್ನು ಕೇಳುವುದು ಒಳ್ಳೆಯದು. ಕೆಳಗಿನ ವಿಷಯಗಳು ನನಗೆ ಗೊತ್ತು.','Idu nanage khachitavagi gottilla. Tappu helodakkinta ninna teacher-na kelodu olledu. Kelagina vishayagalu nanage gottu.','I am not sure about this. It is better to ask your teacher than for me to guess. I know the topics below.'],
+photoMsg:['ಫೋಟೋ ಸಿಕ್ಕಿತು. ನಾನು ಇನ್ನೂ ಫೋಟೋ ಓದಲಾರೆ, ಇದನ್ನು ಶಿಕ್ಷಕರಿಗೆ ತೋರಿಸು. ಈಗ ಕೆಳಗಿನ ವಿಷಯ ಆಯ್ಕೆ ಮಾಡು.','Photo sikkitu. Naanu innu photo odalaare, idannu teacher-ge torisu. Eega kelagina vishaya select maadu.','Got the photo. I cannot read photos yet, so show it to your teacher. For now, pick a topic below.'],
+noMic:['ಇಲ್ಲಿ ಧ್ವನಿ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. ಕೆಳಗಿನ ವಿಷಯ ಒತ್ತಿ.','Illi voice kelsa maadtilla. Kelagina vishaya otti.','Voice is not working here. Tap a topic below.'],
+listen:['ಕೇಳುತ್ತಿದ್ದೇನೆ…','Keltiddini…','Listening…'],weak:['ನಿನ್ನ ದುರ್ಬಲ ವಿಷಯ','Ninna weak vishaya','Your weak spot'],prac:['ಅಭ್ಯಾಸ ಮಾಡು','Abhyasa maadu','Practise'],
+alarmD:['ಒಂದು ಪ್ರಶ್ನೆಗೆ ಸರಿ ಉತ್ತರ ಕೊಟ್ಟರೆ ಮಾತ್ರ ಅಲಾರಂ ನಿಲ್ಲುತ್ತದೆ. ಈ ಪುಟ ತೆರೆದಿರಬೇಕು.','Ondu prashnege sari uttara kottare maatra alarm nillutte. Ee page open irabeku.','The alarm stops only when you answer one question correctly. Keep this page open.'],
+alarmT:['ಓದುವ ಅಲಾರಂ','Oduva alarm','Study alarm'],set:['ಅಲಾರಂ ಇಡು','Alarm idu','Set alarm'],off:['ರದ್ದು ಮಾಡು','Cancel maadu','Cancel'],test:['5 ಸೆಕೆಂಡಿನಲ್ಲಿ ಪರೀಕ್ಷಿಸು','5 second-nalli test maadu','Test in 5 seconds'],
+setFor:['ಅಲಾರಂ ಸಮಯ','Alarm samaya','Alarm set for'],wake:['ಎದ್ದೇಳು! ಸರಿ ಉತ್ತರ ಕೊಟ್ಟು ಅಲಾರಂ ನಿಲ್ಲಿಸು.','Eddelu! Sari uttara kottu alarm nillisu.','Wake up! Answer correctly to stop the alarm.'],
+mine:['ನನ್ನ ಪ್ರಗತಿ','Nanna pragati','My progress'],parent:['ಪೋಷಕರು / ಶಿಕ್ಷಕರು','Parents / Teacher','Parent / teacher'],
+lessons:['ಪಾಠಗಳು','Paathagalu','Lessons'],acc:['ಸರಿ ಉತ್ತರ','Sari uttara','Accuracy'],days:['ಈ ವಾರ ದಿನಗಳು','Ee vaara dinagalu','Days this week'],
+classWeak:['ತರಗತಿಗೆ ಕಷ್ಟವಾದ ವಿಷಯಗಳು','Class-ge kashtavada vishayagalu','What the class finds hard'],none:['ಇನ್ನೂ ಮಾಹಿತಿ ಇಲ್ಲ.','Innu maahiti illa.','No data yet.'],
+
+sum:['{n} ಈ ವಾರ {d} ದಿನ ಓದಿದ್ದಾರೆ, {l} ಪಾಠ ಮುಗಿಸಿದ್ದಾರೆ.','{n} ee vaara {d} dina odiddare, {l} paatha mugisiddare.','{n} studied {d} days this week and finished {l} lessons.'],
+lite:['ಕಡಿಮೆ ಬ್ಯಾಟರಿ ಮೋಡ್','Low battery mode','Low battery mode'],sound:['ಶಬ್ದ','Sound','Sound'],on:['ಆನ್','On','On'],offS:['ಆಫ್','Off','Off'],
+offl:['ಈ ಸಾಧನದಲ್ಲೇ ಪ್ರಗತಿ ಉಳಿಯುತ್ತದೆ','Ee device-nalle progress uliyutte','Progress stays on this device'],nonet:['ಈಗ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ','Eega internet illa','No internet now'],
+switchP:['ವಿದ್ಯಾರ್ಥಿ ಬದಲಿಸು','Student badalisu','Switch learner'],level:['ಹಂತ','Hanta','Level'],chapter:['ವಿದ್ಯುತ್','Vidyut (Electricity)','Electricity'],
+ohmGoal:['ಸ್ಲೈಡರ್ ಸರಿಸಿ ಪ್ರವಾಹವನ್ನು ಸರಿಯಾಗಿ 2 A ಮಾಡು.','Slider sarisi pravaha-vannu sariyagi 2 A maadu.','Move the sliders to make the current exactly 2 A.'],
+spGoal:['6 V ಬ್ಯಾಟರಿ ಇದೆ. ಒಟ್ಟು ರೋಧವನ್ನು 2 Ω ಮಾಡು.','6 V battery ide. Ottu rodha-vannu 2 Ω maadu.','There is a 6 V battery. Make the total resistance 2 Ω.'],
+labNo:['ಇನ್ನೂ ಆಗಿಲ್ಲ. ಸಂಖ್ಯೆ ನೋಡಿ ಮತ್ತೆ ಸರಿಸು.','Innu aagilla. Number nodi matte sarisu.','Not yet. Watch the number and adjust again.'],
+volt:['ವಿಭವಾಂತರ V','Voltage V','Voltage V'],resi:['ರೋಧ R','Rodha R','Resistance R'],curr:['ಪ್ರವಾಹ I','Pravaha I','Current I'],
+ser:['ಸರಣಿ','Sarani (series)','Series'],par:['ಸಮಾಂತರ','Samantara (parallel)','Parallel'],tot:['ಒಟ್ಟು ರೋಧ','Ottu rodha','Total resistance'],
+speak:['ಓದಿ ಹೇಳು','Odi helu','Read aloud'],mic:['ಧ್ವನಿಯಲ್ಲಿ ಕೇಳು','Voice-nalli kelu','Ask by voice'],photo:['ಫೋಟೋ ಕಳುಹಿಸು','Photo kalisu','Send a photo'],
+swL:['ಸ್ವಿಚ್','Switch','Switch'],settings:['ಸೆಟ್ಟಿಂಗ್','Settings','Settings'],
+heatGoal:['ಪ್ರವಾಹವನ್ನು 2 A ಮತ್ತು ಸಮಯವನ್ನು 3 ಸೆಕೆಂಡ್ ಮಾಡಿ. ಮೊದಲು ಸ್ಲೈಡರ್‌ಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.','Current-na 2 A mattu time-na 3 seconds maadi. Modalu sliders try maadi.','Set current to 2 A and time to 3 seconds. Try the sliders, then check.'],currentLabel:['ಪ್ರವಾಹ','Pravaha','Current'],timeLabel:['ಸಮಯ','Samaya','Time'],heatLevel:['ಉಷ್ಣದ ಮಟ್ಟ','Ushnada mattada','Heating level'],heatLow:['ಕಡಿಮೆ','Kadime','Low'],heatMed:['ಮಧ್ಯಮ','Madhyama','Medium'],heatHigh:['ಹೆಚ್ಚು','Hecchu','High'],
+emGoal:['ಸುರುಳಿ ಸುತ್ತುಗಳು 6 ಮತ್ತು ಪ್ರವಾಹ 2 A ಮಾಡಿ. ಆಕರ್ಷಣೆಯ ಬಲ ಗಮನಿಸು.','Coil suttugalu 6 mattu current 2 A maadi. Attraction balavannu gamanisi.','Set 6 coil turns and 2 A current. Observe the attraction, then check.'],turnLabel:['ಸುರುಳಿ ಸುತ್ತುಗಳು','Coil suttugalu','Coil turns'],pullStrength:['ಆಕರ್ಷಿಸುವ ಕಾಗದದ ಕ್ಲಿಪ್‌ಗಳು','Aakarshisuva paper clips','Paper clips attracted'],
+photoReady:['ಚಿತ್ರ ಆಯ್ಕೆ ಮಾಡಿದೆ. ಪ್ರಶ್ನೆಯನ್ನು ಕೆಳಗೆ ಟೈಪ್ ಮಾಡು; ಫೋಟೋ ಓದುವ AI ಇನ್ನೂ ಸಿದ್ಧವಿಲ್ಲ.','Photo select maadide. Prashneyannu kelage type maadu; photo odva AI innu ready illa.','Photo selected. Type the question below; photo-reading AI is not connected yet.'],privacyTitle:['ಗೌಪ್ಯತೆ','Gopyate','Privacy'],onlineNow:['ಇಂಟರ್ನೆಟ್ ಇದೆ','Internet ide','Online'],offlineNow:['ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ','Internet illa','Offline'],privacyNotice:['ನಿಮ್ಮ ಆಯ್ಕೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಕಲಿಕೆಯ ಮಾಹಿತಿ ಎಲ್ಲಿಗೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.','Nimma ayke ee phone-nalle uliyutte. Study data yaarigu kaluhisalla.','Your choice stays on this phone. Study data is not sent anywhere.'],privacyEssential:['ಅಗತ್ಯ ಮಾತ್ರ','Essential maatra','Essential only'],privacyAllow:['ಸ್ಥಳೀಯ ಎಣಿಕೆಗೆ ಅನುಮತಿಸು','Local counts allow maadu','Allow local counts'],continueLearning:['ಕಲಿಕೆ ಮುಂದುವರಿಸು','Kalike munduvarisu','Continue learning'],toolsTitle:['ಕಲಿಕೆಯ ಉಪಕರಣಗಳು','Kalikeya upakaranagalu','Study tools'],quizStart:['ಸಣ್ಣ ಪ್ರಶ್ನಾವಳಿ ಪ್ರಾರಂಭಿಸು','Chikka quiz shuru maadu','Start a quick quiz'],quizNext:['ಮುಂದಿನ ಪ್ರಶ್ನೆ','Mundina prashne','Next question'],quizFinish:['ಪ್ರಶ್ನಾವಳಿ ಮುಗಿಸು','Quiz mugisu','Finish quiz'],quizRestart:['ಮತ್ತೆ ಆರಂಭಿಸು','Matte aarambhisu','Try again'],quizScore:['ನಿನ್ನ ಅಂಕ','Ninna ank','Your score'],voiceTranscript:['ಮಾತನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡು.','Maatannu check maadi athava illi type maadu.','Review the transcript or type your question here.'],offlineCaveat:['ಮೊದಲ ಬಾರಿ ಪುಟ ತೆರೆದಿರಬೇಕು. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಮತ್ತೆ ತೆರೆಯುವುದು ಬ್ರೌಸರ್‌ನ ಸಂಗ್ರಹದ ಮೇಲೆ ಅವಲಂಬಿತ.','Modalu page open aagirbeku. Offline-nalli matte tereyodu browser cache mele depend aagide.','Open the page once first. Reopening it offline depends on your browser’s cache.'],parentSamePhone:['ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರು ಇದೇ ಸಾಧನದಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿಯ ಪ್ರಗತಿಯನ್ನು ನೋಡಬಹುದು.','Parents mattu teachers ide device-nalli student progress nodabahudu.','Parents and teachers can review the learner’s progress on this device.'],clearConfirm:['ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಪ್ರಗತಿಯನ್ನು ಅಳಿಸಬೇಕೇ?','Ella student profile mattu progress alisabekaa?','Clear all learner profiles and progress from this device?'],privacyLocal:['ಈ ಸಾಧನದಲ್ಲಷ್ಟೇ ಉಳಿಸು','Ee device-nalli maatra ulisu','Essential only'],privacyOptional:['ಅನಾಮಧೇಯ ಬಳಕೆ ಎಣಿಕೆ ಅನುಮತಿಸು','Anonymous usage count allow maadu','Allow anonymous usage counts'],phoneOnly:['ಪ್ರೊಫೈಲ್ ಮತ್ತು ಪ್ರಗತಿ ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ. ಖಾತೆ ಅಥವಾ ಬೇರೆ ಸಾಧನಕ್ಕೆ ಸಿಂಕ್ ಇಲ್ಲ.','Profile mattu progress ee phone-nalli maatra uliyutte. Account athava bere device-ge sync illa.','Profiles and progress stay on this phone only. No account or cross-device sync.'],shareTitle:['ಪೋಷಕ–ಶಿಕ್ಷಕರ ಪ್ರಗತಿ','Parent-teacher progress','Parent and teacher view'],shareLocal:['ವಿದ್ಯಾರ್ಥಿಯ ಪಾಠದ ಪ್ರಗತಿ ಮತ್ತು ಅಭ್ಯಾಸ ಫಲಿತಾಂಶಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ. ಗುರು ಚಾಟ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.','Student-na lesson progress mattu practice results illi kaanuttave. Teacher chats private-aagi iruttave.','See the learner’s lesson progress and practice results here. Tutor chats stay private.'],deleteData:['ಈ ಸಾಧನದ ಪ್ರಗತಿ ಅಳಿಸು','Ee device-na progress alisu','Clear this device’s progress'],confirmClear:['ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಪ್ರಗತಿಯನ್ನು ಅಳಿಸಬೇಕೇ?','Ella student profile mattu progress alisabekaa?','Clear all learner profiles and progress from this device?'],noOcr:['ಚಿತ್ರ ಓದಲು ಸುರಕ್ಷಿತ AI ಸೇವೆ ಬೇಕು. ಚಿತ್ರವನ್ನು ಅರ್ಥಮಾಡಿಕೊಂಡಂತೆ ಉತ್ತರಿಸುವುದಿಲ್ಲ.','Photo odalu secure AI service beku. Photo arthamaadkondante uttara koduvudilla.','Photo reading needs a secure AI service. I will not pretend to understand the image.']
+};
+/* Concept cards: single checked source for notes, flash cards, mind map, explanations and the tutor */
+const K={
+loop:{t:['ಪೂರ್ಣ ಮಂಡಲ','Poorna mandala (closed circuit)','Closed circuit'],x:['ಬ್ಯಾಟರಿಯಿಂದ ಹೊರಟು, ಬಲ್ಬ್ ಮೂಲಕ ಹೋಗಿ, ಮತ್ತೆ ಬ್ಯಾಟರಿಗೆ ಬರುವ ಪೂರ್ಣ ದಾರಿ ಇದ್ದಾಗ ಮಾತ್ರ ಪ್ರವಾಹ ಹರಿಯುತ್ತದೆ. ಸ್ವಿಚ್ ತೆರೆದರೆ ದಾರಿ ಮುರಿಯುತ್ತದೆ.','Battery-inda horatu, bulb moolaka hogi, matte battery-ge baruva poorna daari iddaga maatra pravaha hariyutte. Switch open aadre daari muriyutte.','Current flows only when there is a complete path from the battery, through the bulb, and back to the battery. An open switch breaks the path.'],k:'loop closed open circuit complete path switch mandala suttu glow light belag ಮಂಡಲ ಸುತ್ತು ಸ್ವಿಚ್ ಬೆಳಗ'},
+cur:{t:['ವಿದ್ಯುತ್ ಪ್ರವಾಹ (I)','Vidyut pravaha (current, I)','Electric current (I)'],x:['ವಿದ್ಯುತ್ ಪ್ರವಾಹವೆಂದರೆ ತಂತಿಯ ಮೂಲಕ ಆವೇಶಗಳ ಹರಿವು. ಇದರ ಏಕಮಾನ ಆಂಪಿಯರ್ (A).','Tantiya moolaka charge-gala harive vidyut pravaha. Idara unit ampere (A).','Electric current is the flow of charges through a wire. Its unit is the ampere (A).'],k:'current ampere charge flow pravaha unit ಪ್ರವಾಹ ಆಂಪಿಯರ್ ಆವೇಶ ಏಕಮಾನ'},
+used:{t:['ಪ್ರವಾಹ ಖರ್ಚಾಗುವುದಿಲ್ಲ','Pravaha kharchu aagalla','Current is not used up'],x:['ಒಂದೇ ಸುತ್ತಿನ ಮಂಡಲದಲ್ಲಿ ಪ್ರವಾಹ ಎಲ್ಲ ಕಡೆ ಒಂದೇ. ಬಲ್ಬ್ ಬಳಸುವುದು ಶಕ್ತಿಯನ್ನು, ಪ್ರವಾಹವನ್ನಲ್ಲ.','Onde suttina mandaladalli pravaha ella kade onde. Bulb balasodu shakti-yannu, pravaha-vannalla.','In a single loop the current is the same everywhere. The bulb uses up energy, not current.'],k:'used same everywhere kharchu energy before after ಖರ್ಚ ಶಕ್ತಿ ಒಂದೇ'},
+short:{t:['ಶಾರ್ಟ್ ಸರ್ಕ್ಯೂಟ್','Short circuit','Short circuit'],x:['ಬಲ್ಬ್ ಇಲ್ಲದ ತಂತಿ ಬ್ಯಾಟರಿಯ ಎರಡು ತುದಿಗಳನ್ನು ಸೇರಿಸಿದರೆ, ಬಹುತೇಕ ಎಲ್ಲ ಪ್ರವಾಹ ಆ ದಾರಿಯಲ್ಲೇ ಹೋಗುತ್ತದೆ. ಬಲ್ಬ್ ಆರುತ್ತದೆ, ಪ್ರವಾಹ ತುಂಬಾ ಹೆಚ್ಚಾಗಿ ತಂತಿ ಬಿಸಿಯಾಗುತ್ತದೆ.','Bulb illada tanti battery-ya eradu tudigalannu serisidare, bahuteka ella pravaha aa daariyalle hogutte. Bulb aarutte, pravaha tumba hecchagi tanti bisi aagutte.','If a wire with no bulb joins the two ends of the battery, almost all the current takes that path. The bulb goes off, the current becomes very large and the wire gets hot.'],k:'short bypass skip hot easy ಶಾರ್ಟ್ ಬಿಸಿ ತಂತಿ'},
+fuse:{t:['ಫ್ಯೂಸ್','Fuse','Fuse'],x:['ಫ್ಯೂಸ್ ಒಂದು ತೆಳುವಾದ ತಂತಿ. ಪ್ರವಾಹ ತುಂಬಾ ಹೆಚ್ಚಾದಾಗ ಅದು ಕರಗಿ ಮಂಡಲವನ್ನು ಮುರಿಯುತ್ತದೆ. ಹೀಗೆ ಮನೆಯನ್ನು ಕಾಪಾಡುತ್ತದೆ.','Fuse ondu teluvada tanti. Pravaha tumba hecchadaga adu karagi mandala-vannu muriyutte. Heege mane-yannu kaapadutte.','A fuse is a thin wire. When the current becomes too large it melts and breaks the circuit. This protects the house.'],k:'fuse melt safety protect ಫ್ಯೂಸ್ ಕರಗ ಕಾಪಾಡ'},
+pd:{t:['ವಿಭವಾಂತರ (V)','Vibhavantara (voltage, V)','Potential difference (V)'],x:['ಬ್ಯಾಟರಿ ಆವೇಶಗಳಿಗೆ ಕೊಡುವ ತಳ್ಳುವಿಕೆಯೇ ವಿಭವಾಂತರ. V = W ÷ Q. ಏಕಮಾನ: ವೋಲ್ಟ್ (V).','Battery charge-galige koduva talluvike-ye vibhavantara. V = W ÷ Q. Unit: volt (V).','Potential difference is the push the battery gives to the charges. V = W ÷ Q. Unit: volt (V).'],k:'voltage volt potential difference push vibhavantara ವಿಭವಾಂತರ ವೋಲ್ಟ್'},
+res:{t:['ರೋಧ (R)','Rodha (resistance, R)','Resistance (R)'],x:['ಪ್ರವಾಹವನ್ನು ತಡೆಯುವ ಗುಣವೇ ರೋಧ. ಏಕಮಾನ: ಓಮ್ (Ω). ಉದ್ದ ಮತ್ತು ತೆಳುವಾದ ತಂತಿಗೆ ರೋಧ ಹೆಚ್ಚು.','Pravaha-vannu tadeyuva gunave rodha. Unit: ohm (Ω). Udda mattu teluvada tantige rodha hecchu.','Resistance is the property that opposes current. Unit: ohm (Ω). A long, thin wire has more resistance.'],k:'resistance oppose rodha thin long wire ರೋಧ ತಡೆ'},
+ohm:{t:['ಓಮ್‌ನ ನಿಯಮ','Ohm na niyama','Ohm\'s law'],x:['V = I × R. ಆದ್ದರಿಂದ I = V ÷ R. ವಿಭವಾಂತರ ಹೆಚ್ಚಾದರೆ ಪ್ರವಾಹ ಹೆಚ್ಚು. ರೋಧ ಹೆಚ್ಚಾದರೆ ಪ್ರವಾಹ ಕಡಿಮೆ.','V = I × R. Aaddarinda I = V ÷ R. Voltage hecchadare pravaha hecchu. Rodha hecchadare pravaha kadime.','V = I × R, so I = V ÷ R. More voltage gives more current. More resistance gives less current.'],k:'ohm law niyama formula v=ir ನಿಯಮ ಸೂತ್ರ ಓಮ್'},
+series:{t:['ಸರಣಿ ಜೋಡಣೆ','Sarani jodane (series)','Series connection'],x:['ರೋಧಕಗಳು ಒಂದೇ ಸಾಲಿನಲ್ಲಿರುತ್ತವೆ. R = R₁ + R₂. ಎಲ್ಲದರಲ್ಲೂ ಪ್ರವಾಹ ಒಂದೇ.','Resistor-galu onde saalinalli irutte. R = R₁ + R₂. Elladaralli pravaha onde.','The resistors are in one line. R = R₁ + R₂. The current is the same through each.'],k:'series sarani add line ಸರಣಿ'},
+par:{t:['ಸಮಾಂತರ ಜೋಡಣೆ','Samantara jodane (parallel)','Parallel connection'],x:['ಪ್ರತಿ ರೋಧಕಕ್ಕೂ ಪೂರ್ಣ ವಿಭವಾಂತರ ಸಿಗುತ್ತದೆ. 1/R = 1/R₁ + 1/R₂. ಒಟ್ಟು ರೋಧ ಅತಿ ಚಿಕ್ಕ ರೋಧಕ್ಕಿಂತಲೂ ಕಡಿಮೆ.','Prati resistor-gu poorna voltage sigutte. 1/R = 1/R₁ + 1/R₂. Ottu rodha ati chikka rodha-kkintalu kadime.','Each resistor gets the full voltage. 1/R = 1/R₁ + 1/R₂. The total resistance is smaller than the smallest resistor.'],k:'parallel samantara side ಸಮಾಂತರ'},
+home:{t:['ಮನೆಯ ವಿದ್ಯುತ್ ಜೋಡಣೆ','Maneya wiring','House wiring'],x:['ಮನೆಯಲ್ಲಿ ಉಪಕರಣಗಳನ್ನು ಸಮಾಂತರವಾಗಿ ಜೋಡಿಸುತ್ತಾರೆ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಪೂರ್ಣ ವಿಭವಾಂತರ ಸಿಗುತ್ತದೆ, ಒಂದು ಆರಿದರೂ ಉಳಿದವು ಕೆಲಸ ಮಾಡುತ್ತವೆ.','Maneyalli upakaranagalannu parallel-aagi jodisuttare. Pratiyondakku poorna voltage sigutte, ondu off aadru ulidavu kelsa maadutte.','House appliances are connected in parallel. Each one gets the full voltage, and the others keep working when one is switched off.'],k:'home house appliance mane wiring ಮನೆ ಉಪಕರಣ'},
+conduct:{t:['ವಿದ್ಯುತ್ ವಾಹಕ','Vidyut vaahaka (conductor)','Conductor'],x:['ವಿದ್ಯುತ್ ಸುಲಭವಾಗಿ ಹರಿಯಲು ಬಿಡುವ ವಸ್ತುವೇ ವಾಹಕ. ತಾಮ್ರದ ತಂತಿ ಒಂದು ಸಾಮಾನ್ಯ ಉದಾಹರಣೆ.','Vidyut sulabhavagi hariyalu biduva vastuve conductor. Taamrada tanti ondu saamanya udaharane.','A conductor lets electric current flow through it easily. Copper wire is a common example.'],k:'conductor copper metal ವಾಹಕ ತಾಮ್ರ'},
+insul:{t:['ವಿದ್ಯುತ್ ಅವಾಹಕ','Vidyut avaahaka (insulator)','Insulator'],x:['ವಿದ್ಯುತ್ ಸುಲಭವಾಗಿ ಹರಿಯದಂತೆ ತಡೆಯುವ ವಸ್ತುವೇ ಅವಾಹಕ. ತಂತಿಯ ಸುತ್ತಲಿನ ಪ್ಲಾಸ್ಟಿಕ್ ನಮ್ಮನ್ನು ರಕ್ಷಿಸುತ್ತದೆ.','Vidyut sulabhavagi hariyadante tadeyuva vastuve insulator. Tantiya suttalina plastic nammannu rakshisutte.','An insulator resists the flow of current. Plastic around a wire helps protect us.'],k:'insulator plastic avaahaka ಅವಾಹಕ'},
+heat:{t:['ಪ್ರವಾಹದ ಉಷ್ಣ ಪರಿಣಾಮ','Pravahada ushna parinama','Heating effect of current'],x:['ವಿದ್ಯುತ್ ಪ್ರವಾಹ ತಂತಿಯ ಮೂಲಕ ಹರಿದಾಗ ತಂತಿ ಬಿಸಿಯಾಗುತ್ತದೆ. ಹೆಚ್ಚು ಪ್ರವಾಹ ಅಥವಾ ಹೆಚ್ಚು ಸಮಯ ಹರಿದರೆ ಹೆಚ್ಚು ಉಷ್ಣ ಉಂಟಾಗುತ್ತದೆ.','Vidyut pravaha tantiya moolaka haridaga tanti bisi aagutte. Hecchu pravaha athava hecchu samaya haridare hecchu ushna untagutte.','When electric current flows through a wire, it warms up. More current or a longer time produces more heat.'],k:'heat heating thermal current ಉಷ್ಣ ಬಿಸಿ'},
+safety:{t:['ವಿದ್ಯುತ್ ಸುರಕ್ಷತೆ','Vidyut surakshate','Electrical safety'],x:['ಬರಿಯ ತಂತಿಯನ್ನು ಮುಟ್ಟಬೇಡ. ಒದ್ದೆಯಾದ ಕೈಯಿಂದ ಸ್ವಿಚ್ ಮುಟ್ಟಬೇಡ. ದೋಷ ಕಂಡರೆ ದೊಡ್ಡವರಿಗೆ ತಿಳಿಸು; ನೀನೇ ತಂತಿ ಸರಿಪಡಿಸಬೇಡ.','Bari tantiyannu muttabeda. Odda kaiyinda switch muttabeda. Dosha kandare doddavarige tilisu; neene tanti sari maadabeda.','Never touch a bare wire or a switch with wet hands. Tell an adult about a fault; do not repair a wire yourself.'],k:'safety bare wire wet hand ಸುರಕ್ಷತೆ'},
+magnetic:{t:['ಪ್ರವಾಹದ ಕಾಂತೀಯ ಪರಿಣಾಮ','Pravahada kaantheeya parinama','Magnetic effect of current'],x:['ತಂತಿಯಲ್ಲಿ ವಿದ್ಯುತ್ ಪ್ರವಾಹ ಹರಿದಾಗ ಅದರ ಸುತ್ತಲೂ ಕಾಂತೀಯ ಪರಿಣಾಮ ಉಂಟಾಗುತ್ತದೆ. ದಿಕ್ಸೂಚಿ ಹತ್ತಿರ ಇಟ್ಟರೆ ಅದರ ಸೂಜಿ ಚಲಿಸಬಹುದು.','Tantiyalli current haridaga adara sutthalu magnetic effect untagutte. Compass hattira ittare adara soochi chalisa bahudu.','A wire carrying electric current has a magnetic effect around it. A nearby compass needle can move.'],k:'magnetic current compass ಕಾಂತೀಯ ದಿಕ್ಸೂಚಿ'},
+electromagnet:{t:['ವಿದ್ಯುತ್ ಕಾಂತ','Vidyut kaanta (electromagnet)','Electromagnet'],x:['ಕಬ್ಬಿಣದ ಮೊಳೆಗೆ ಸುರುಳಿ ತಂತಿ ಸುತ್ತಿ ಪ್ರವಾಹ ಹರಿಸಿದರೆ ಅದು ತಾತ್ಕಾಲಿಕ ಕಾಂತವಾಗುತ್ತದೆ. ಪ್ರವಾಹ ನಿಲ್ಲಿಸಿದಾಗ ಅದರ ಕಾಂತೀಯ ಪರಿಣಾಮ ಕಡಿಮೆಯಾಗುತ್ತದೆ.','Kabbinada molege suruli tanti sutti current harisidare adu temporary magnet aagutte. Current nillisidaga adara magnetic effect kadime aagutte.','Current through a coil wrapped around an iron nail makes a temporary magnet. Its magnetic effect reduces when the current stops.'],k:'electromagnet coil iron nail ವಿದ್ಯುತ್ ಕಾಂತ'},
+bell:{t:['ವಿದ್ಯುತ್ ಗಂಟೆ','Vidyut gante','Electric bell'],x:['ವಿದ್ಯುತ್ ಗಂಟೆಯಲ್ಲಿ ವಿದ್ಯುತ್ ಕಾಂತವು ಹೊಡೆಯುವ ಭಾಗವನ್ನು ಎಳೆಯುತ್ತದೆ. ಸಂಪರ್ಕ ಮತ್ತೆ ಮತ್ತೆ ಜೋಡಣೆ-ಕಳಚುವುದರಿಂದ ಗಂಟೆ ನಾದಿಸುತ್ತದೆ.','Electric bell-nalli electromagnet-u striker-na eleyutte. Contact matte matte join-break aaguvudariinda gante naadisutte.','In an electric bell, an electromagnet pulls a striker. A contact repeatedly makes and breaks the circuit, so the bell rings.'],k:'bell striker electromagnet gante ಗಂಟೆ'}
+};
+/* Circuit puzzles: nodes on a grid, edges [from,to,type]; battery + is at the first node */
+const P={
+p1:{n:{A:[0,0],B:[2,0],C:[2,2],D:[0,2]},e:[['A','B','bat'],['B','C','w'],['C','D','bulb'],['D','A','sw']],ans:[1],why:['ಸ್ವಿಚ್ ಮುಚ್ಚಿದಾಗ ಸುತ್ತು ಪೂರ್ಣವಾಗುತ್ತದೆ: ಬ್ಯಾಟರಿ → ಬಲ್ಬ್ → ಸ್ವಿಚ್ → ಬ್ಯಾಟರಿ.','Switch close maadidaga suttu poorna aagutte: battery → bulb → switch → battery.','Closing the switch completes the loop: battery → bulb → switch → battery.']},
+p2:{n:{A:[0,0],B:[2,0],C:[2,1],D:[2,2],E:[0,2],F:[0,1]},e:[['A','B','bat'],['B','C','w'],['C','D','sw'],['D','E','bulb'],['E','F','w'],['F','A','w'],['F','C','sw']],ans:[1,0],why:['ಬಲ್ಬ್ ಪಕ್ಕದ ಸ್ವಿಚ್ ಮಾತ್ರ ಮುಚ್ಚಬೇಕು. ಮಧ್ಯದ ಸ್ವಿಚ್ ಬಲ್ಬ್ ಇಲ್ಲದ ದಾರಿ ಕೊಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಅದು ತೆರೆದಿರಬೇಕು.','Bulb pakkada switch maatra close maadbeku. Madhyada switch bulb illada daari kodutte, aaddarinda adu open irabeku.','Only the switch next to the bulb must be closed. The middle switch gives a path with no bulb, so it must stay open.']},
+p3:{n:{A:[0,0],B:[3,0],C:[3,1],D:[3,2],E:[0,2],F:[0,1]},e:[['A','B','bat'],['A','F','sw'],['B','C','sw'],['F','C','sw'],['F','E','w'],['E','D','bulb'],['D','C','w']],ans:[1,1,0],why:['ಎಡ ಮತ್ತು ಬಲ ಸ್ವಿಚ್‌ಗಳು ಬಲ್ಬ್ ಮೂಲಕ ಸುತ್ತನ್ನು ಪೂರ್ಣ ಮಾಡುತ್ತವೆ. ಮಧ್ಯದ ಸ್ವಿಚ್ ಮುಚ್ಚಿದರೆ ಪ್ರವಾಹ ಬಲ್ಬ್ ಅನ್ನು ತಪ್ಪಿಸುತ್ತದೆ.','Eda mattu bala switch-galu bulb moolaka suttannu poorna maadutte. Madhyada switch close maadidre pravaha bulb-annu tappisutte.','The left and right switches complete the loop through the bulb. If the middle switch is closed, the current skips the bulb.']},
+p4:{n:{A:[0,0],B:[2,0],C:[2,1],D:[2,2],E:[0,2],F:[0,1],M:[1,1]},e:[['A','B','bat'],['B','C','w'],['C','D','w'],['A','F','w'],['F','E','w'],['F','M','sw'],['M','C','bulb'],['E','D','sw']],ans:[1,0],why:['ಬಲ್ಬ್ ಇರುವ ದಾರಿಯ ಸ್ವಿಚ್ ಮುಚ್ಚಬೇಕು. ಕೆಳಗಿನ ದಾರಿಯಲ್ಲಿ ಬಲ್ಬ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಆ ಸ್ವಿಚ್ ತೆರೆದಿರಬೇಕು.','Bulb iruva daariya switch close maadbeku. Kelagina daariyalli bulb illa, aaddarinda aa switch open irabeku.','The switch on the bulb\'s path must be closed. The bottom path has no bulb, so that switch must stay open.']}
+};
+const LV=[{n:['ಸರಳ ವಿದ್ಯುತ್ ಮಂಡಲಗಳು','Sarala vidyut mandalagalu','Simple circuits'],c:'#E8E1D2'},{n:['ಉಷ್ಣ ಪರಿಣಾಮ','Ushna parinama','Heating effect'],c:'#D6E6DF'},{n:['ಕಾಂತೀಯ ಪರಿಣಾಮ','Kantheeya parinama','Magnetic effect'],c:'#DCE5EE'}];
+const T=[
+{id:'t1',lv:0,n:['ಪ್ರವಾಹದ ಸುತ್ತು','Pravahada suttu','Current loops'],c:['loop','cur','used','conduct','insul'],steps:[
+ {k:'info',x:['ಬ್ಯಾಟರಿ ತಂತಿಯಲ್ಲಿರುವ ಸಣ್ಣ ಆವೇಶಗಳನ್ನು ತಳ್ಳುತ್ತದೆ. ಈ ಹರಿವೇ ವಿದ್ಯುತ್ ಪ್ರವಾಹ. ಬಾ, ಅದನ್ನು ಹರಿಸಿ ಬಲ್ಬ್ ಬೆಳಗಿಸೋಣ.','Battery tantiyalliruva sanna charge-galannu tallutte. Ee harive vidyut pravaha. Baa, adannu harisi bulb belagisona.','A battery pushes tiny charges through the wire. This flow is called electric current. Come, let us make it flow and light a bulb.']},
+ {k:'puz',p:'p1'},
+ {k:'info',x:['ಚೆನ್ನಾಗಿದೆ. ಪೂರ್ಣ ಸುತ್ತು ಇದ್ದಾಗ ಮಾತ್ರ ಪ್ರವಾಹ ಹರಿಯುತ್ತದೆ. ತಾಮ್ರವು ವಾಹಕ; ತಂತಿಯ ಸುತ್ತಲಿನ ಪ್ಲಾಸ್ಟಿಕ್ ಅವಾಹಕ. ಈಗ ಎರಡು ದಾರಿಗಳಲ್ಲಿ ಸರಿಯಾದುದನ್ನು ಆಯ್ಕೆಮಾಡು.','Chennagide. Poorna suttu iddaga maatra current hariyutte. Copper conductor; tantiya sutthalina plastic insulator. Eega eradu daarigalalli sariyada daari aayke maadu.','Good. Current flows only in a complete loop. Copper conducts; plastic around a wire is an insulator. Now choose the correct path.']},
+ {k:'puz',p:'p2'}],
+ q:[{q:['ಸ್ವಿಚ್ ತೆರೆದಿದೆ. ಬಲ್ಬ್ ಬೆಳಗುತ್ತದೆಯೇ?','Switch open ide. Bulb belagutta?','The switch is open. Does the bulb glow?'],o:[['ಹೌದು','Howdu','Yes'],['ಇಲ್ಲ','Illa','No'],['ಮಂದವಾಗಿ ಬೆಳಗುತ್ತದೆ','Manda-vagi belagutte','It glows dimly']],a:1,m:'loop'},
+ {q:['ಒಂದೇ ಸುತ್ತಿನ ಮಂಡಲ. ಬಲ್ಬ್‌ಗೆ ಮೊದಲು ಪ್ರವಾಹ 2 A. ಬಲ್ಬ್ ನಂತರ ಎಷ್ಟು?','Onde suttina mandala. Bulb-ge modalu pravaha 2 A. Bulb nantara eshtu?','One single loop. The current before the bulb is 2 A. What is it after the bulb?'],o:['0 A','1 A','2 A'],a:2,m:'used'},
+ {q:['ವಿದ್ಯುತ್ ಪ್ರವಾಹದ SI ಏಕಮಾನ ಯಾವುದು?','Vidyut pravaha-da SI unit yaavudu?','What is the SI unit of electric current?'],o:[['ವೋಲ್ಟ್ (V)','Volt (V)','Volt (V)'],['ಆಂಪಿಯರ್ (A)','Ampere (A)','Ampere (A)'],['ಓಮ್ (Ω)','Ohm (Ω)','Ohm (Ω)']],a:1,m:'cur'},
+ {q:['ತಂತಿಗಳಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ವಿದ್ಯುತ್ ಹರಿಸಲು ಯಾವ ವಸ್ತುವನ್ನು ಬಳಸುತ್ತಾರೆ?','Tantigalalli current harisalu saamanyavagi yaava vastuvu balake aagutte?','Which material is commonly used to carry current in wires?'],o:[['ತಾಮ್ರ','Taamra','Copper'],['ರಬ್ಬರ್','Rubber','Rubber'],['ಮರ','Mara','Wood']],a:0,m:'conduct'}]},
+{id:'t2',lv:0,n:['ಶಾರ್ಟ್ ಸರ್ಕ್ಯೂಟ್','Short circuit','Short circuits'],c:['short','fuse','safety'],steps:[
+ {k:'info',x:['ಪ್ರವಾಹ ಸುಲಭದ ದಾರಿಯನ್ನೇ ಹಿಡಿಯುತ್ತದೆ. ಬಲ್ಬ್ ಇಲ್ಲದ ತಂತಿ ಅತಿ ಸುಲಭದ ದಾರಿ. ಆಗ ಬಲ್ಬ್‌ಗೆ ಏನೂ ಸಿಗುವುದಿಲ್ಲ. ಇದೇ ಶಾರ್ಟ್ ಸರ್ಕ್ಯೂಟ್.','Pravaha sulabhada daariyanne hidiyutte. Bulb illada tanti ati sulabhada daari. Aaga bulb-ge enu sigalla. Ide short circuit.','Current takes the easy path. A wire with no bulb is the easiest path, so the bulb gets nothing. This is a short circuit.']},
+ {k:'puz',p:'p3'},{k:'puz',p:'p4'}],
+ q:[{q:['ಬಲ್ಬ್‌ನ ಎರಡು ತುದಿಗಳಿಗೆ ಬರಿಯ ತಂತಿ ಜೋಡಿಸಿದರೆ ಬಲ್ಬ್ ಏನಾಗುತ್ತದೆ?','Bulb-na eradu tudigalige bari tanti jodisidare bulb enagutte?','A plain wire is joined across the two ends of the bulb. What happens to the bulb?'],o:[['ಹೆಚ್ಚು ಬೆಳಗುತ್ತದೆ','Hecchu belagutte','It glows brighter'],['ಆರಿಹೋಗುತ್ತದೆ','Aarihogutte','It goes off'],['ಬದಲಾವಣೆ ಇಲ್ಲ','Badalavane illa','No change']],a:1,m:'short'},
+ {q:['ಶಾರ್ಟ್ ಸರ್ಕ್ಯೂಟ್‌ನಲ್ಲಿ ಪ್ರವಾಹ ಹೇಗಿರುತ್ತದೆ?','Short circuit-nalli pravaha hegirutte?','What is the current like in a short circuit?'],o:[['ತುಂಬಾ ಹೆಚ್ಚು','Tumba hecchu','Very large'],['ಸೊನ್ನೆ','Sonne (zero)','Zero'],['ಮೊದಲಿನಷ್ಟೇ','Modalinashte','The same as before']],a:0,m:'short'},
+ {q:['ಪ್ರವಾಹ ತುಂಬಾ ಹೆಚ್ಚಾದಾಗ ಮನೆಯ ತಂತಿಗಳನ್ನು ಯಾವುದು ಕಾಪಾಡುತ್ತದೆ?','Pravaha tumba hecchadaga maneya tantigalannu yaavudu kaapadutte?','What protects the house wiring when the current becomes too large?'],o:[['ಬಲ್ಬ್','Bulb','Bulb'],['ಸ್ವಿಚ್','Switch','Switch'],['ಫ್ಯೂಸ್','Fuse','Fuse']],a:2,m:'fuse'}]},
+{id:'t3',lv:1,n:['ಪ್ರವಾಹದ ಉಷ್ಣ ಪರಿಣಾಮ','Pravahada ushna parinama','Heating effect of current'],c:['heat','fuse','safety'],steps:[
+ {k:'info',x:['ವಿದ್ಯುತ್ ಪ್ರವಾಹ ತಂತಿಯನ್ನು ಬಿಸಿಮಾಡುತ್ತದೆ. ಪ್ರವಾಹ ಹೆಚ್ಚಿದಾಗ ಅಥವಾ ಹೆಚ್ಚು ಸಮಯ ಹರಿದಾಗ ಉಷ್ಣವೂ ಹೆಚ್ಚಾಗುತ್ತದೆ. ಇದನ್ನು ಸಣ್ಣ ಸುರಕ್ಷಿತ ಮಾದರಿಯಲ್ಲಿ ಗಮನಿಸೋಣ.','Current tanti-yannu bisi maadutte. Current hecchadaga athava hecchu samaya haridaga heat kooda hecchagutte. Idannu small safe model-nalli gamanison.','Electric current warms a wire. More current or a longer time produces more heating. Explore this with a small, safe model.']},
+ {k:'heat',why:['ಹೆಚ್ಚು ಪ್ರವಾಹ ಅಥವಾ ಹೆಚ್ಚು ಸಮಯ ಹರಿದಂತೆ ಉಷ್ಣ ಹೆಚ್ಚಾಗುತ್ತದೆ. ಇಂತಹ ಪರಿಣಾಮವನ್ನು ಉಪಕರಣಗಳಲ್ಲಿ ಬಳಸುತ್ತಾರೆ; ದೋಷ ಕಂಡರೆ ವಿದ್ಯುತ್ ತಜ್ಞರಿಗೆ ತಿಳಿಸು.','Hecchu current athava hecchu samaya haridante heat hecchagutte. Ee effect-na appliances-nalli balasuttare; fault kandare electrician-ge tilisu.','More current or a longer time increases heating. Appliances use this effect; report electrical faults to an adult or qualified electrician.']}],
+ q:[{q:['ಹೆಚ್ಚು ವಿದ್ಯುತ್ ಪ್ರವಾಹ ಹರಿದರೆ ತಂತಿಗೆ ಏನಾಗುತ್ತದೆ?','Hecchu current haridare tantige enagutte?','What happens to a wire when more current flows through it?'],o:[['ತಣ್ಣಗಾಗುತ್ತದೆ','Tannagagutte','It cools down'],['ಹೆಚ್ಚು ಬಿಸಿಯಾಗುತ್ತದೆ','Hecchu bisi aagutte','It heats more'],['ಬದಲಾಗುವುದಿಲ್ಲ','Badalagalla','No change']],a:1,m:'heat'},
+ {q:['ಪ್ರವಾಹ ಹೆಚ್ಚು ಸಮಯ ಹರಿದರೆ ಉಷ್ಣಕ್ಕೆ ಏನಾಗುತ್ತದೆ?','Current hecchu samaya haridare heat-ge enagutte?','What happens to heating when current flows for longer?'],o:[['ಹೆಚ್ಚಾಗುತ್ತದೆ','Hecchagutte','It increases'],['ಕಡಿಮೆಯಾಗುತ್ತದೆ','Kadime aagutte','It decreases'],['ತಕ್ಷಣ ನಿಲ್ಲುತ್ತದೆ','Takshana nillutte','It stops at once']],a:0,m:'heat'},
+ {q:['ಫ್ಯೂಸ್ ಯಾವಾಗ ಮಂಡಲವನ್ನು ಮುರಿಯುತ್ತದೆ?','Fuse yaavaga circuit muriyutte?','When does a fuse break the circuit?'],o:[['ಪ್ರವಾಹ ತುಂಬಾ ಹೆಚ್ಚಾದಾಗ','Current tumba hecchadaga','When current becomes too large'],['ಸ್ವಿಚ್ ತೆರೆದಾಗ','Switch open aadaga','When the switch is open'],['ಬಲ್ಬ್ ಬೆಳಗಿದಾಗ','Bulb belagidaga','When the bulb glows']],a:0,m:'fuse'}]},
+{id:'t4',lv:2,n:['ಪ್ರವಾಹದ ಕಾಂತೀಯ ಪರಿಣಾಮ','Pravahada kantheeya parinama','Magnetic effect of current'],c:['magnetic','electromagnet','bell'],steps:[
+ {k:'info',x:['ತಂತಿಯಲ್ಲಿ ವಿದ್ಯುತ್ ಹರಿದಾಗ ಅದರ ಸುತ್ತಲೂ ಕಾಂತೀಯ ಪರಿಣಾಮ ಉಂಟಾಗುತ್ತದೆ. ಸುರುಳಿ ಮತ್ತು ಕಬ್ಬಿಣದ ಮೊಳೆ ಬಳಸಿ ಸರಳ ವಿದ್ಯುತ್ ಕಾಂತವನ್ನು ಗಮನಿಸೋಣ.','Tantiyalli current haridaga adara sutthalu magnetic effect untagutte. Coil mattu kabbinada mole balasi simple electromagnet-na gamanison.','A wire carrying current has a magnetic effect around it. Explore it with a coil and an iron nail.']},
+ {k:'em',why:['ಸುರುಳಿಯಲ್ಲಿ ಹೆಚ್ಚು ಸುತ್ತುಗಳು ಅಥವಾ ಹೆಚ್ಚು ಪ್ರವಾಹ ಇದ್ದರೆ ವಿದ್ಯುತ್ ಕಾಂತದ ಆಕರ್ಷಣೆ ಬಲವಾಗುತ್ತದೆ. ಮನೆಯ ವಿದ್ಯುತ್ ಗಂಟೆಯಲ್ಲಿ ವಿದ್ಯುತ್ ಕಾಂತ ಬಳಸಲಾಗುತ್ತದೆ.','Suruliyalli hecchu suttugalu athava hecchu current iddare electromagnet-na aakarshane balavagutte. Maneya electric bell-nalli electromagnet balasuttare.','More coil turns or more current can make an electromagnet stronger. Electric bells use an electromagnet.']}],
+ q:[{q:['ತಂತಿಯಲ್ಲಿ ವಿದ್ಯುತ್ ಹರಿದಾಗ ಅದರ ಸುತ್ತ ಏನು ಉಂಟಾಗುತ್ತದೆ?','Tantiyalli current haridaga adara suttha enu untagutte?','What is produced around a wire carrying current?'],o:[['ಕಾಂತೀಯ ಪರಿಣಾಮ','Magnetic effect','A magnetic effect'],['ಮಳೆ','Male (rain)','Rain'],['ಶೂನ್ಯ ಪರಿಣಾಮ','Yavude effect illa','No effect']],a:0,m:'magnetic'},
+ {q:['ಕಬ್ಬಿಣದ ಮೊಳೆ ಸುತ್ತ ಸುರುಳಿ ತಂತಿ ಸುತ್ತಿ ಪ್ರವಾಹ ಹರಿಸಿದರೆ ಏನಾಗುತ್ತದೆ?','Iron nail suttha coil sutti current harisidare enagutte?','What happens when current flows through a coil wrapped around an iron nail?'],o:[['ತಾತ್ಕಾಲಿಕ ವಿದ್ಯುತ್ ಕಾಂತವಾಗುತ್ತದೆ','Temporary electromagnet aagutte','It becomes a temporary electromagnet'],['ಪ್ಲಾಸ್ಟಿಕ್ ಆಗುತ್ತದೆ','Plastic aagutte','It becomes plastic'],['ಬ್ಯಾಟರಿ ಆಗುತ್ತದೆ','Battery aagutte','It becomes a battery']],a:0,m:'electromagnet'},
+ {q:['ವಿದ್ಯುತ್ ಗಂಟೆಯಲ್ಲಿ ಹೊಡೆಯುವ ಭಾಗವನ್ನು ಯಾವುದು ಎಳೆಯುತ್ತದೆ?','Electric bell-nalli striker-na yaavudu eleyutte?','What pulls the striker in an electric bell?'],o:[['ವಿದ್ಯುತ್ ಕಾಂತ','Electromagnet','An electromagnet'],['ಫ್ಯೂಸ್','Fuse','A fuse'],['ಬಲ್ಬ್','Bulb','A bulb']],a:0,m:'bell'}]},
+];
+const LIVE=T.filter(x=>!x.soon),ACTIVE=[...new Set(LIVE.flatMap(x=>x.c))];
+/* ---------- state ---------- */
+const LS={get(){try{return JSON.parse(localStorage.getItem('udaan1'))}catch(e){return null}},set(v){try{localStorage.setItem('udaan1',JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({lang:0,lite:false,mute:false,cur:null,profiles:[],alarm:'',saved:[],privacy:'',autoAsk:false,readAloud:true},LS.get()||{});
+const ui={view:'map',topic:null,tab:'lesson',sel:null,step:0,demoHint:0,sw:[],res:null,loop:null,wrong:0,why:false,fin:0,dq:null,fc:0,flip:false,chat:[],hear:false,pv:'me',lab:{V:6,R:6,R1:4,R2:6,mode:'s',I:1,time:1,turns:5},ring:null,rang:'',voiceText:'',askMode:'explain',photoURL:null,photoName:'',qz:null};
+const $=s=>document.querySelector(s);
+const save=()=>LS.set(S);
+if(S.course!=='k8-electricity-v1'){S.profiles.forEach(p=>{p.stars=p.stars||{};p.dpp=p.dpp||{};p.miss=p.miss||{};delete p.stars.t3;delete p.stars.t4;delete p.dpp.t1;delete p.dpp.t3;delete p.dpp.t4;['pd','res','ohm','series','par','home'].forEach(k=>delete p.miss[k]);if(p.resume&&(p.resume.t==='t3'||p.resume.t==='t4'))p.resume=null});S.course='k8-electricity-v1';save()}
+if(S.brand!=='checkmate-v2'){S.lang=0;S.brand='checkmate-v2';save()}
+if(S.voiceSetup!=='kn-auto-v1'){S.readAloud=true;S.voiceSetup='kn-auto-v1';save()}
+
+const L=a=>Array.isArray(a)?a[S.lang]:a;
+const t=k=>L(U[k]);
+const me=()=>S.profiles.find(p=>p.id===S.cur);
+const topic=()=>T.find(x=>x.id===ui.topic);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>+n.toFixed(2);
+const dayKey=(o=0)=>{const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const COL=['#3B6FE0','#D9488B','#2FAE68','#8A5CF6','#E07B1A'];
+const newP=(name,x={})=>Object.assign({id:'p'+Date.now()+Math.random().toString(36).slice(2,6),name,xp:0,stars:{},dpp:{},miss:{},days:{},resume:null},x);
+const markDay=p=>{p.days[dayKey()]=1};
+const week=p=>[6,5,4,3,2,1,0].map(o=>p.days[dayKey(o)]?1:0);
+const lessonsDone=p=>LIVE.filter(x=>p.stars[x.id]).length;
+const accOf=p=>{let c=0,n=0;Object.values(p.dpp).forEach(d=>{c+=d.c;n+=d.t});return n?Math.round(c/n*100):null};
+const unlocked=i=>!T[i].soon&&(i===0||!!me().stars[T[i-1].id]);
+const topicOf=k=>LIVE.find(x=>x.c.includes(k));
+/* ---------- sound ---------- */
+let AC;
+function beep(f,d=.12,ty='sine',w=0,force){if(S.mute&&!force)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+w;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sOk=()=>{beep(523,.12);beep(784,.2,'sine',.12)},sBad=()=>beep(180,.25,'triangle'),sTap=()=>beep(420,.05,'square');
+/* ---------- circuit engine: bulb lights only if a closed loop passes through it; a bulb-free loop steals all current ---------- */
+function evalP(p,sw){let si=0,bat,bulb;const adj={},add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a)};
+ p.e.forEach(([a,b,ty])=>{if(ty==='w')add(a,b);else if(ty==='sw'){if(sw[si++])add(a,b)}else if(ty==='bat')bat=[a,b];else bulb=[a,b]});
+ const path=(s,g)=>{const prev={[s]:null},q=[s];while(q.length){const n=q.shift();if(n===g){const r=[];for(let x=g;x!=null;x=prev[x])r.unshift(x);return r}(adj[n]||[]).forEach(m=>{if(!(m in prev)){prev[m]=n;q.push(m)}})}return null};
+ const [a,b]=bat,[c,d]=bulb,s=path(a,b);
+ if(s)return{st:'short',loop:[...s,a]};
+ let x=path(a,c),y=path(d,b);if(!(x&&y)){x=path(a,d);y=path(c,b)}
+ return x&&y?{st:'lit',loop:[...x,...y,a]}:{st:'open',loop:null}}
+function drawP(p,sw,res,loop){const G=78,pad=42,xy=k=>[pad+p.n[k][0]*G,pad+p.n[k][1]*G],vs=Object.values(p.n);
+ const W=pad*2+Math.max(...vs.map(v=>v[0]))*G,H=pad*2+Math.max(...vs.map(v=>v[1]))*G;let wires='',comp='',si=0;
+ p.e.forEach(([a,b,ty])=>{const [x1,y1]=xy(a),[x2,y2]=xy(b),cx=(x1+x2)/2,cy=(y1+y2)/2,len=Math.hypot(x2-x1,y2-y1),dx=(x2-x1)/len,dy=(y2-y1)/len;
+  wires+=`<line class="wire" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if(ty==='sw'){const i=si++,on=sw[i],ax=cx-dx*14,ay=cy-dy*14;let bx=cx+dx*14,by=cy+dy*14;
+   if(!on){const c=Math.cos(-.7),s=Math.sin(-.7);bx=ax+28*(dx*c-dy*s);by=ay+28*(dx*s+dy*c)}
+   comp+=`<g class="swg" data-a="sw" data-v="${i}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${t('swL')} ${i+1}"><rect x="${cx-25}" y="${cy-25}" width="50" height="50" rx="12"/><circle cx="${ax}" cy="${ay}" r="4"/><circle cx="${cx+dx*14}" cy="${cy+dy*14}" r="4"/><line class="lev" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/></g>`}
+  else if(ty==='bat'){const hz=Math.abs(dx)>.5,w=hz?54:24,h=hz?24:54;
+   comp+=`<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="6" fill="#1F2340"/><rect x="${cx-dx*27-(hz?(dx>0?0:16):12)}" y="${cy-dy*27-(hz?12:(dy>0?0:16))}" width="${hz?16:24}" height="${hz?24:16}" rx="5" fill="#FF8A00"/><text x="${cx-dx*20+(hz?0:26)}" y="${cy-dy*20+(hz?-18:5)}" text-anchor="middle" font-weight="800" font-size="16" fill="#1F2340">+</text><text x="${cx+dx*20+(hz?0:26)}" y="${cy+dy*20+(hz?-18:5)}" text-anchor="middle" font-weight="800" font-size="16" fill="#1F2340">−</text>`}
+  else if(ty==='bulb'){const lit=res==='lit';
+   comp+=(lit?`<circle class="glow" cx="${cx}" cy="${cy}" r="32" fill="#FFD84D" opacity=".55"/>`:'')+`<circle cx="${cx}" cy="${cy}" r="18" fill="${lit?'#FFD84D':'#fff'}" stroke="#1F2340" stroke-width="3"/><path d="M${cx-8} ${cy+6}q4 -16 8 0q4 -16 8 0" fill="none" stroke="#1F2340" stroke-width="2"/>`}});
+ const fl=loop&&(res==='lit'||res==='short')?`<polyline class="flow ${res==='short'?'bad':''}" points="${loop.map(k=>xy(k).join(',')).join(' ')}"/>`:'';
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group">${wires}${fl}${comp}</svg>`}
+/* ---------- small pieces ---------- */
+const minchu=(s=52)=>`<svg width="${s}" height="${s}" viewBox="0 0 60 60" aria-hidden="true" style="flex:none"><circle cx="30" cy="25" r="20" fill="#FFC83D" stroke="#1F2340" stroke-width="3"/><rect x="22" y="44" width="16" height="11" rx="3" fill="#1F2340"/><circle cx="23" cy="23" r="3" fill="#1F2340"/><circle cx="37" cy="23" r="3" fill="#1F2340"/><path d="M22 31q8 7 16 0" fill="none" stroke="#1F2340" stroke-width="3" stroke-linecap="round"/></svg>`;
+const IC={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/>',learn:'<path d="M4 6l8-3 8 3v12l-8 3-8-3z"/><path d="M12 3v18"/>',tutor:'<path d="M4 5h16v11H9l-5 4z"/>',alarm:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M5 4L2 7M19 4l3 3"/>',progress:'<path d="M5 20V10M12 20V4M19 20v-7"/>',review:'<path d="M4 12a8 8 0 101-4M4 4v4h4"/><path d="M12 8v4l3 2"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',cam:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+function qHTML(q,pick,act){return `<p class="q">${L(q.q)}</p>${q.o.map((o,i)=>`<button class="op ${pick!=null?(i===q.a?'ok':i===pick?'bad':''):''}" data-a="${act}" data-v="${i}" ${pick!=null?'disabled':''}>${L(o)}</button>`).join('')}`}
+/* ---------- views ---------- */
+function head(p){return `<header><span class="logo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>CHECKMATE</span><span class="sp"></span>${p?`<button class="head-alarm" data-a="nav" data-v="alarm" aria-label="${t('alarmT')}" title="${t('alarmT')}">${ic('alarm')}</button>`:''}<select data-c="lang" aria-label="Language / ಭಾಷೆ">${['ಕನ್ನಡ','Kanglish','English'].map((n,i)=>`<option value="${i}" ${S.lang===i?'selected':''}>${n}</option>`).join('')}</select>${p?`<span class="chip">${p.xp} XP</span><button class="av" style="background:${COL[S.profiles.indexOf(p)%5]}" data-a="switch" aria-label="${t('switchP')}" title="${t('switchP')}">${esc(p.name[0]||'?')}</button>`:''}${!p&&ui.view!=='profiles'?`<button class="b head-start" data-a="startOnboarding">${t('getStarted')}</button>`:''}</header><div class="net">${t(navigator.onLine?'onlineNow':'offlineNow')} · ${t('offl')}</div>`}
+function vHome(){const p=me();return `<section class="home-intro"><span class="eyebrow">${t('courseEyebrow')}</span><h1>${t('homeTitle')}, ${esc(p.name)}</h1><p>${t('courseSub')}</p><button class="b" data-a="nav" data-v="map">${t('continueLearning')} →</button></section><h2>${t('toolsTitle')}</h2><section class="tool-grid"><button class="tool-tile" data-a="nav" data-v="voice">${ic('mic')}<b>${t('voiceTitle')}</b></button><button class="tool-tile" data-a="nav" data-v="photo">${ic('cam')}<b>${t('photoTitle')}</b></button><button class="tool-tile" data-a="nav" data-v="quizzes">${ic('review')}<b>${t('quizTitle')}</b></button><button class="tool-tile" data-a="nav" data-v="practice">${ic('review')}<b>${t('dailyPractice')}</b></button><button class="tool-tile" data-a="quickFlash">${ic('learn')}<b>${t('flashHome')}</b></button><button class="tool-tile" data-a="nav" data-v="offline">${ic('dl')}<b>${t('offlineTitle')}</b></button><button class="tool-tile" data-a="nav" data-v="settings">${ic('lock')}<b>${t('settings')}</b></button><button class="tool-tile" data-a="nav" data-v="alarm">${ic('alarm')}<b>${t('alarmT')}</b></button></section><div class="card home-note">${t('tutorLimit')}</div>`}
+function vVoice(){const modes=['hint','solution','explain'];return `<div class="top">${minchu(42)}<h1 style="margin:0">${t('voiceTitle')}</h1></div><p class="small">${t('tutorLimit')}</p><div class="seg" role="group" aria-label="${t('voiceTitle')}">${modes.map(m=>`<button data-a="askMode" data-v="${m}" aria-pressed="${ui.askMode===m}">${t(m==='hint'?'hintMode':m==='solution'?'solutionMode':'explainMode')}</button>`).join('')}</div><label class="small" for="voiceText">${t('questionLabel')}</label><p class="small">${t('voiceTranscript')}</p><textarea class="inp transcript" id="voiceText" aria-label="${t('questionLabel')}" placeholder="${t('ask')}">${esc(ui.voiceText)}</textarea><div class="row"><button class="b o" data-a="voiceMic" aria-pressed="${ui.hear}">${ic('mic')} ${ui.hear?t('listen'):t('voiceTitle')}</button><button class="b" data-a="voiceSend">${t('askTutor')}</button></div><label class="checkline"><input type="checkbox" data-setting="autoAsk" ${S.autoAsk?'checked':''}> ${t('autoAsk')}</label><label class="checkline"><input type="checkbox" data-setting="readAloud" ${S.readAloud?'checked':''}> ${t('readAloud')}</label><div class="chat" aria-live="polite">${ui.chat.slice(-4).map(m=>`<div class="bub ${m.w}">${m.w==='u'?esc(m.x):m.x}</div>`).join('')}</div>`}
+function vPhoto(){return `<h1>${t('photoTitle')}</h1><p class="small">${t('photoGuidance')}</p><p class="msg hint">${t('photoLimit')}</p><div class="photo-picks"><button class="b o" data-a="pickCamera">${ic('cam')} ${t('takePhoto')}</button><button class="b o" data-a="pickGallery">${ic('learn')} ${t('choosePhoto')}</button><input id="takePhoto" type="file" accept="image/*" capture="environment" hidden><input id="galleryPhoto" type="file" accept="image/*" hidden></div>${ui.photoURL?`<figure class="photo-preview"><img src="${ui.photoURL}" alt="${t('photoTitle')}"><figcaption>${esc(ui.photoName)}</figcaption></figure><p class="small">${t('photoReady')}</p>`:''}<label class="small" for="photoQuestion">${t('questionLabel')}</label><textarea class="inp transcript" id="photoQuestion" aria-label="${t('questionLabel')}" placeholder="${t('ask')}"></textarea><p class="small">${t('noOcr')}</p><button class="b" data-a="photoAsk">${t('askTutor')}</button>`}
+function vQuizzes(){const z=ui.qz;if(!z)return `<h1>${t('quizTitle')}</h1><p>${t('courseSub')}</p><div class="card"><p>${t('quizNote')}</p><div class="row" style="flex-wrap:wrap"><button class="b" data-a="quizStart" data-v="quick">${t('quizQuick')}</button><button class="b o" data-a="quizStart" data-v="mock">${t('mockTest')}</button></div><div class="latest-paper"><a class="b o" href="https://schools.aglasem.com/karnataka-model-paper-class-8-science/" target="_blank" rel="noopener noreferrer">${t('latestPaper')} ↗</a><p class="small">${t('latestPaperNote')}</p></div></div>`;if(z.i>=z.items.length)return `<div class="fin"><h1>${t('quizTitle')}</h1><p>${t('quizScore')}: <b>${z.score} / ${z.items.length}</b></p><button class="b" data-a="quizStart" data-v="${z.mode||'quick'}">${t('quizRestart')}</button></div>`;const q=z.items[z.i];return `<div class="small">${z.i+1} / ${z.items.length}</div>${qHTML(q,z.pick,'quizOpt')}${z.pick!==null?`<div class="msg ${z.pick===q.a?'ok':'hint'}">${t(z.pick===q.a?'right':'wrongRe')}<p><b>${L(K[q.m].t)}:</b> ${L(K[q.m].x)}</p></div><button class="b" data-a="quizNext">${z.i===z.items.length-1?t('quizFinish'):t('quizNext')}</button>`:''}`}
+function vOffline(){const ids=Array.isArray(S.saved)?S.saved:[];return `<h1>${t('offlineTitle')}</h1><div class="card"><b>${t('onlineStatus')}:</b> ${t(navigator.onLine?'onlineNow':'offlineNow')}<p class="small">${t('offlineNote')}</p><p class="small">${t('offlineCaveat')}</p></div><h2>${t('savedLessons')}</h2>${ids.length?ids.map(id=>{const x=T.find(a=>a.id===id);return x?`<div class="practice-item"><b>${L(x.n)}</b><button class="b o" data-a="removeSaved" data-v="${id}">${t('removeSaved')}</button></div>`:''}).join(''):`<p class="small">${t('noSaved')}</p>`}<h2>${t('courseTitle')}</h2>${LIVE.map(x=>`<div class="practice-item"><b>${L(x.n)}</b>${ids.includes(x.id)?`<span class="small">✓</span>`:`<button class="b o" data-a="saveLesson" data-v="${x.id}">${t('saveChapter')}</button>`}</div>`).join('')}`}
+function vSettings(){return `<h1>${t('settings')}</h1><section class="card"><h2>${t('privacyTitle')}</h2><p>${t('privacyNotice')}</p><div class="row"><button class="b o" data-a="privacySet" data-v="essential">${t('privacyEssential')}</button><button class="b o" data-a="privacySet" data-v="allow">${t('privacyAllow')}</button></div><p class="small">${t('phoneOnly')}</p></section><section class="card"><h2>${t('shareTitle')}</h2><p>${t('shareLocal')}</p><p class="small">${t('parentSamePhone')}</p><button class="b o" data-a="parentView">${t('parent')}</button></section><section class="card"><h2>${t('settings')}</h2><label class="setting-check"><input type="checkbox" data-setting="readAloud" ${S.readAloud?'checked':''}> ${t('readAloud')}</label><p class="small">${t('voiceSupport')}</p><div class="row"><button class="b o" data-a="lite" aria-pressed="${S.lite}">${t('lite')}: ${t(S.lite?'on':'offS')}</button><button class="b o" data-a="mute" aria-pressed="${!S.mute}">${t('sound')}: ${t(S.mute?'offS':'on')}</button></div><button class="b o" data-a="switch">${t('switchP')}</button><button class="b o" data-a="clearData">${t('deleteData')}</button></section>`}
+function vPrivacy(){return `<aside class="privacy-banner" role="dialog" aria-label="${t('privacyTitle')}"><div><b>${t('privacyTitle')}</b><p>${t('privacyNotice')}</p></div><button class="b o" data-a="privacySet" data-v="essential">${t('privacyEssential')}</button><button class="b" data-a="privacySet" data-v="allow">${t('privacyAllow')}</button></aside>`}
+function vWelcome(){return `<main class="welcome welcome-v2"><section class="welcome-copy"><div class="welcome-kicker">${t('courseEyebrow')}</div><h1>${t('welcomeTitle')}</h1><p class="welcome-body">${t('welcomeBody')}</p><div class="welcome-actions"><button class="b welcome-primary" data-a="startOnboarding">${t('getStarted')} <span aria-hidden="true">→</span></button><a class="b o" href="#chapter-route">${t('howWorks')}</a></div><p class="welcome-foot">${t('welcomeFoot')}</p></section><aside class="welcome-route" id="chapter-route"><div class="route-heading"><span>${t('pathLabel')}</span><span class="route-total">${LIVE.length} ${t('pathLessons')}</span></div><ol class="route-list">${LIVE.map((x,i)=>`<li><span class="route-index">${String(i+1).padStart(2,'0')}</span><div><b>${L(x.n)}</b><small>${L(LV[x.lv].n)}</small></div></li>`).join('')}</ol><div class="route-footer"><span>${t('courseTitle')}</span>${minchu(38)}</div></aside></main>`}
+function vProfiles(){return `<main class="profile-page"><div class="welcome-kicker">${t('courseEyebrow')}</div><h1>${t('who')}</h1><p class="profile-desc">${t('priv')}</p><div class="profile-list">${S.profiles.map((p,i)=>`<button class="pl" data-a="pick" data-v="${p.id}"><span class="av" style="background:${COL[i%5]};display:grid;place-items:center">${esc(p.name[0]||'?')}</span><span style="flex:1">${esc(p.name)}</span><span class="small">${p.xp} XP</span></button>`).join('')}</div><div class="card profile-form"><label class="small" for="nn">${t('nick')}</label><div class="ask" style="margin-top:7px"><input class="inp" id="nn" maxlength="14" autocomplete="off"><button class="b" data-a="addP">${t('add')}</button></div></div><button class="b o profile-samples" data-a="sample">${t('sample')}</button></main>`}
+function vMap(){const p=me();if(!ui.sel){const i=T.findIndex((x,j)=>unlocked(j)&&!p.stars[x.id]);ui.sel=T[i<0?0:i].id}
+ const complete=lessonsDone(p),pct=Math.round(complete/LIVE.length*100);
+ let h=`<section class="maphero"><div class="mhcopy"><span class="eyebrow">${t('courseEyebrow')}</span><h1>${t('courseTitle')}</h1><p>${t('courseSub')}</p><div class="hero-foot"><span class="lesson-count">${complete} / ${LIVE.length} ${t('lessons')}</span><span class="hero-progress"><i style="width:${pct}%"></i></span></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 220 160"><path class="hero-wire" d="M28 37h55m51 0h58v83H28V37"/><path class="hero-active" d="M28 37h55m51 0h58v83H28V37"/><rect x="83" y="27" width="51" height="20" rx="5" fill="#D9E1EF"/><rect x="116" y="27" width="18" height="20" rx="4" fill="#F2A13B"/><path d="M99 31v12m17-12v12" stroke="#17243B" stroke-width="2"/><circle class="hero-bulb" cx="109" cy="120" r="17"/><path d="M101 120c0-6 4-10 8-10s8 4 8 10l-4 5h-8z" fill="#fff"/><path d="M105 128h8m-7 4h6" stroke="#fff1b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="37" r="4" fill="#F4C957"/><circle cx="192" cy="120" r="4" fill="#F4C957"/></svg></div></section>`;
+ const r=p.resume&&T.find(x=>x.id===p.resume.t);if(r)h+=`<button class="resume" data-a="open" data-v="${r.id}">▶ ${t('cont')}: ${L(r.n)}</button>`;
+ h+='<div class="maptrack">';let lv=-1;
+ T.forEach((x,i)=>{if(x.lv!==lv){lv=x.lv;h+=`<div class="lvb" style="--c:${LV[lv].c}"><small>${t('level')} ${lv+1}</small><b>${L(LV[lv].n)}</b></div>`}
+  const un=unlocked(i),st=p.stars[x.id]||0;
+  h+=`<div class="ndw ${i%2===0?'side-left':'side-right'}"><button class="nd ${st?'done':un?'cur':'lock'} ${ui.sel===x.id?'sel':''}" data-a="node" data-v="${x.id}" aria-label="${L(x.n)}">${st?'✓':un?'▶':ic('lock')}</button><span>${L(x.n)}${st?`<i class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</i>`:''}</span></div>`});
+ h+='</div>';const s=T.find(x=>x.id===ui.sel),si=T.indexOf(s);
+ return h+`<div class="selc"><b>${L(s.n)}</b>${s.soon?`<div class="small">${t('soon')}</div>`:unlocked(si)?`<button class="b" data-a="open" data-v="${s.id}">${t(p.resume&&p.resume.t===s.id?'cont':'start')}</button>`:`<div class="small">${t('locked')}</div>`}</div>`}
+function vTopic(){const x=topic(),tabs=['lesson','dpp','notes','flash','mind'];
+ return `<div class="top"><button class="back" data-a="back" aria-label="${t('toMap')}">←</button><h1 style="margin:0">${L(x.n)}</h1></div>
+<div class="tabs" role="tablist">${tabs.map(k=>`<button role="tab" aria-selected="${ui.tab===k}" data-a="tab" data-v="${k}">${t(k)}</button>`).join('')}</div>`+({lesson:vLesson,dpp:vDpp,notes:vNotes,flash:vFlash,mind:vMind})[ui.tab]()}
+function fb(why){const r=ui.res;
+ if(!r||r==='no')return `<div class="row"><button class="b" data-a="check">${t('check')}</button></div>`;
+ if(r==='lit')return `<div class="msg ok">${t('right')}${ui.why?`<p>${why}</p>`:''}</div><div class="row"><button class="b o" data-a="whyT">${t('why')}</button><button class="b g" data-a="next">${t('cont')}</button></div>`;
+ return `<div class="msg hint">${t(r==='short'?'hShort':'hOpen')}</div><div class="row"><button class="b o" data-a="seeans">${t('ans')}</button><button class="b" data-a="retry">${t('retry')}</button></div>`}
+function vLesson(){const x=topic();
+ if(ui.fin)return `<div class="fin">${minchu(84)}<div class="st">${'★'.repeat(ui.fin)}${'☆'.repeat(3-ui.fin)}</div><h1>${t('done')}</h1><div class="chip" style="display:inline-block">+10 XP</div><div class="row"><button class="b" data-a="tab" data-v="dpp">${t('dpp')}</button><button class="b o" data-a="back">${t('toMap')}</button></div></div>`;
+ const st=x.steps[ui.step];let h=`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${x.steps.length}" aria-valuenow="${ui.step}"><i style="width:${ui.step/x.steps.length*100}%"></i></div>`;
+ if(st.k==='info')return h+`<div class="info">${minchu()}<p>${L(st.x)}</p></div><div class="row"><button class="b" data-a="next">${t('cont')}</button></div>`;
+ if(st.k==='puz'){const p=P[st.p];return h+`<p class="q">${t('tapSw')}</p><div class="cv">${drawP(p,ui.sw,ui.res,ui.loop)}</div>`+fb(L(p.why))}
+ return h+vLab(st.k)+fb(L(st.why))}
+function slid(k,lab,max,unit){return `<label class="sl">${lab}: <b id="v_${k}">${ui.lab[k]}</b> ${unit}<input type="range" min="1" max="${max}" step="1" value="${ui.lab[k]}" data-k="${k}" ${ui.res==='lit'?'disabled':''}></label>`}
+const labVal=k=>{const o=ui.lab;if(k==='heat')return o.I*o.I*o.time;if(k==='em')return o.turns*o.I;return k==='ohm'?o.V/o.R:o.mode==='s'?o.R1+o.R2:o.R1*o.R2/(o.R1+o.R2)};
+function labOut(k){const o=ui.lab,v=labVal(k);let h;
+ if(k==='heat'){const level=v>=20?'heatHigh':v>=8?'heatMed':'heatLow';h=`<div class="big">${t('heatLevel')}: <b>${t(level)}</b></div><div class="bar" aria-hidden="true"><i style="width:${Math.min(100,v/36*100)}%"></i></div>`}
+ else if(k==='em'){h=`<div class="big">${t('pullStrength')}: <b>${Math.min(6,Math.floor(v/2))}</b></div><div class="bar" aria-hidden="true"><i style="width:${Math.min(100,v/36*100)}%"></i></div>`}
+ else if(k==='ohm'){const br=Math.min(1,v/4);h=`<div style="text-align:center"><svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="50" r="46" fill="#FFD84D" opacity="${br*.6}"/><circle cx="55" cy="50" r="24" fill="rgb(255,${Math.round(255-39*br)},${Math.round(255-178*br)})" stroke="#1F2340" stroke-width="3"/><rect x="45" y="74" width="20" height="14" rx="3" fill="#1F2340"/></svg></div><div class="big">${t('curr')} = ${o.V} ÷ ${o.R} = <b>${fmt(v)} A</b></div>`}
+ else h=`<div class="big">${t('tot')} = ${o.mode==='s'?`${o.R1} + ${o.R2}`:`(${o.R1} × ${o.R2}) ÷ (${o.R1} + ${o.R2})`} = <b>${fmt(v)} Ω</b></div><div class="big" style="font-size:16px">${t('curr')} = 6 ÷ ${fmt(v)} = ${fmt(6/v)} A</div>`;
+ return h+(ui.res==='no'?`<div class="msg hint">${t('labNo')}</div>`:'')}
+function vLab(k){let h=`<p class="q">${t(k==='heat'?'heatGoal':k==='em'?'emGoal':k==='ohm'?'ohmGoal':'spGoal')}</p><div class="card">`;
+ if(k==='heat')h+=slid('I',t('currentLabel'),3,'A')+slid('time',t('timeLabel'),6,'s');
+ else if(k==='em')h+=slid('turns',t('turnLabel'),12,'')+slid('I',t('currentLabel'),3,'A');
+ else if(k==='ohm')h+=slid('V',t('volt'),12,'V')+slid('R',t('resi'),12,'Ω');
+ else h+=`<div class="seg"><button data-a="mode" data-v="s" aria-pressed="${ui.lab.mode==='s'}">${t('ser')}</button><button data-a="mode" data-v="p" aria-pressed="${ui.lab.mode==='p'}">${t('par')}</button></div>`+slid('R1','R₁',10,'Ω')+slid('R2','R₂',10,'Ω');
+ return h+`<div id="labout" aria-live="polite">${labOut(k)}</div></div>`}
+function vDpp(){const x=topic(),d=ui.dq;
+ if(!d.queue.length)return `<div class="fin">${minchu(72)}<h1>${d.c} / ${x.q.length}</h1><p>${t('score')}</p><div class="row"><button class="b" data-a="dagain">${t('again')}</button><button class="b o" data-a="back">${t('toMap')}</button></div></div>`;
+ const q=x.q[d.queue[0]],ok=d.pick===q.a;
+ return `<div class="small">${x.q.length-d.queue.length+1} / ${x.q.length}${d.tried[d.queue[0]]&&d.pick==null?' · '+t('retry'):''}</div>`+qHTML(q,d.pick,'opt')+(d.pick!=null?`<div class="msg ${ok?'ok':'hint'}">${t(ok?'right':'wrongRe')}<p><b>${L(K[q.m].t)}:</b> ${L(K[q.m].x)}</p></div><div class="row"><button class="b" data-a="dnext">${t('next')}</button></div>`:'')}
+function vNotes(){const x=topic();return `<button class="b o" data-a="dl">${ic('dl')} ${t('dl')}</button>`+x.c.map(k=>`<div class="note"><b>${L(K[k].t)}</b>${L(K[k].x)}</div>`).join('')}
+function vFlash(){const x=topic(),k=K[x.c[ui.fc]];return `<p class="small">${ui.fc+1} / ${x.c.length} · ${t('tapFlip')}</p><button class="fc ${ui.flip?'f':''}" data-a="flip">${L(ui.flip?k.x:k.t)}</button><div class="row"><button class="b o" data-a="fcp" ${ui.fc===0?'disabled':''}>${t('prev')}</button><button class="b" data-a="fcn" ${ui.fc===x.c.length-1?'disabled':''}>${t('next')}</button></div>`}
+function vMind(){return `<div class="mm"><ul><li><span class="pill r">${t('chapter')}</span><ul>${LIVE.map(x=>`<li><span class="pill t ${x.id===ui.topic?'on':''}">${L(x.n)}</span><ul>${x.c.map(k=>`<li><span class="pill">${L(K[k].t)}</span></li>`).join('')}</ul></li>`).join('')}</ul></li></ul></div>`}
+function vPractice(){const p=me(),ranked=LIVE.map(x=>({x,miss:x.c.map(k=>({k,n:p.miss[k]||0})).filter(m=>m.n>0)}));
+ let h=`<section class="practice-hero"><span class="eyebrow">${t('practiceTab')}</span><h1>${t('practiceTitle')}</h1><p>${t('practiceSub')}</p></section>`;
+ const review=ranked.filter(r=>r.miss.length);
+ if(review.length)h+=`<h2>${t('reviewNeeded')}</h2><div class="practice-list">`+review.map(r=>`<article class="practice-item"><div class="practice-copy"><b>${L(r.x.n)}</b><span>${r.miss.map(m=>`${L(K[m.k].t)} × ${m.n}`).join(' · ')}</span></div><button class="b" data-a="prac" data-v="${r.x.id}">${t('prac')}</button></article>`).join('')+`</div>`;
+ h+=`<h2>${t('dpp')}</h2><div class="practice-list">`+LIVE.map(x=>`<article class="practice-item"><div class="practice-copy"><b>${L(x.n)}</b><span>${x.q.length} · ${t('dpp')}</span></div><button class="b o" data-a="prac" data-v="${x.id}">${t('prac')}</button></article>`).join('')+`</div>`;return h}
+function vTutor(){const p=me(),wk=Object.keys(p.miss).sort((a,b)=>p.miss[b]-p.miss[a])[0];
+ return `<div class="top">${minchu(44)}<h1 style="margin:0">${t('ask')}</h1></div>${wk?`<div class="card"><div class="small">${t('weak')}</div><b>${L(K[wk].t)}</b><div class="row" style="margin:8px 0 0"><button class="b" data-a="prac" data-v="${topicOf(wk).id}">${t('prac')}</button></div></div>`:''}
+<div class="chat" id="chat" aria-live="polite">${ui.chat.map((m,i)=>`<div class="bub ${m.w}">${m.img?`<img src="${m.img}" alt="">`:m.w==='u'?esc(m.x):m.x}${m.w==='b'?`<div><button class="mini" data-a="say" data-v="${i}">🔊 ${t('speak')}</button>${m.tp?`<button class="mini" data-a="prac" data-v="${m.tp}">${t('prac')}</button>`:''}</div>`:''}</div>`).join('')}${ui.hear?`<div class="bub">${t('listen')}</div>`:''}</div>
+<div class="chips">${ACTIVE.map(k=>`<button data-a="chipq" data-v="${k}">${L(K[k].t)}</button>`).join('')}</div>
+<div class="ask"><button class="ib ${ui.hear?'on':''}" data-a="mic" aria-label="${t('mic')}" title="${t('mic')}">${ic('mic')}</button><button class="ib" data-a="pickTutorPhoto" title="${t('photo')}" aria-label="${t('photo')}">${ic('cam')}</button><input type="file" id="ph" accept="image/*" capture="environment" hidden aria-label="${t('photo')}"><input class="inp" id="ci" placeholder="${t('ask')}" aria-label="${t('ask')}" autocomplete="off"><button class="b" data-a="send">${t('send')}</button></div>`}
+function vAlarm(){return `<h1>${t('alarmT')}</h1><div class="card"><p style="margin-top:0">${t('alarmD')}</p>${S.alarm?`<p class="big">${t('setFor')}: <b>${S.alarm}</b></p><div class="row"><button class="b o" data-a="aoff">${t('off')}</button></div>`:`<div class="ask"><input class="inp" type="time" id="at" value="06:00" aria-label="${t('setFor')}"><button class="b" data-a="aset">${t('set')}</button></div>`}</div><button class="b o" style="width:100%" data-a="atest">${t('test')}</button>`}
+function vRing(){const r=ui.ring;return `<div class="in">${minchu(60)}<h1>${t('wake')}</h1>${r.bad?`<div class="msg hint">${t('retry')}</div>`:''}${qHTML(r.q,null,'ropt')}</div>`}
+function vProg(){const p=me();let h=`<div class="seg"><button data-a="pv" data-v="me" aria-pressed="${ui.pv==='me'}">${t('mine')}</button><button data-a="pv" data-v="all" aria-pressed="${ui.pv==='all'}">${t('parent')}</button></div>`;
+ const dots=q=>`<span class="dots" aria-hidden="true">${week(q).map(d=>`<i class="${d?'y':''}"></i>`).join('')}</span>`;
+ if(ui.pv==='me'){const a=accOf(p);
+  h+=`<h2>${esc(p.name)}</h2><div class="stats"><div class="stat"><b>${lessonsDone(p)}/${LIVE.length}</b><span>${t('lessons')}</span></div><div class="stat"><b>${a==null?'–':a+'%'}</b><span>${t('acc')}</span></div><div class="stat"><b>${week(p).reduce((x,y)=>x+y,0)}/7</b><span>${t('days')}</span></div></div><div class="card">`+
+  LIVE.map(x=>{const d=p.dpp[x.id],st=p.stars[x.id]||0;return `<div class="pr"><span class="nm">${L(x.n)}<br><span class="stars" style="display:inline">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></span><span class="mbar"><i style="width:${d?d.c/d.t*100:0}%"></i></span><span>${d?d.c+'/'+d.t:'–'}</span></div>`}).join('')+`</div>`;
+  const ms=Object.keys(p.miss).filter(k=>ACTIVE.includes(k));if(ms.length)h+=`<h2>${t('weak')}</h2>`+ms.sort((a,b)=>p.miss[b]-p.miss[a]).slice(0,3).map(k=>`<div class="note"><b>${L(K[k].t)}</b><button class="mini b o" style="min-height:36px;padding:4px 12px;margin-top:6px" data-a="prac" data-v="${topicOf(k).id}">${t('prac')}</button></div>`).join('')}
+ else{const agg={};S.profiles.forEach(q=>Object.keys(q.miss||{}).filter(k=>ACTIVE.includes(k)).forEach(k=>agg[k]=(agg[k]||0)+q.miss[k]));const mx=Math.max(1,...Object.values(agg));
+  h+=`<div class="card">`+S.profiles.map(q=>{const a=accOf(q),sm=t('sum').replace('{n}',q.name).replace('{d}',week(q).reduce((x,y)=>x+y,0)).replace('{l}',lessonsDone(q));
+   return `<div class="pr" style="flex-wrap:wrap"><span class="nm">${esc(q.name)}<br><span class="small">${esc(sm)}</span></span>${dots(q)}<span>${a==null?'–':a+'%'}</span></div>`}).join('')+`</div><h2>${t('classWeak')}</h2><div class="card">`+
+  (Object.keys(agg).length?Object.keys(agg).sort((a,b)=>agg[b]-agg[a]).map(k=>`<div class="pr"><span class="nm">${L(K[k].t)}</span><span class="mbar"><i style="width:${agg[k]/mx*100}%"></i></span><span>${agg[k]}</span></div>`).join(''):`<p class="small">${t('none')}</p>`)+`</div>`}
+ return h+`<h2>${t('settings')}</h2><div class="row"><button class="b o" data-a="lite" aria-pressed="${S.lite}">${t('lite')}: ${t(S.lite?'on':'offS')}</button><button class="b o" data-a="mute" aria-pressed="${!S.mute}">${t('sound')}: ${t(S.mute?'offS':'on')}</button></div><button class="b o" style="width:100%" data-a="switch">${t('switchP')}</button>`}
+function nav(){return `<nav>${[['home','home','homeNav'],['map','learn','learn'],['practice','review','practiceTab'],['tutor','tutor','tutor'],['progress','progress','prog']].map(([v,i,k])=>`<button data-a="nav" data-v="${v}" ${ui.view===v||(v==='map'&&ui.view==='topic')?'aria-current="page"':''}>${ic(i)}${t(k)}</button>`).join('')}</nav>`}
+function render(){const p=me();if(S.privacy==='allow'&&ui.lastCountedView!==ui.view){S.pageCounts=S.pageCounts||{};S.pageCounts[ui.view]=(S.pageCounts[ui.view]||0)+1;save()}ui.lastCountedView=ui.view;document.documentElement.lang=S.lang===0?'kn':'en';document.body.className=(S.lite?'lite ':'')+(!p?'welcome-mode':'');
+ const views={home:vHome,map:vMap,topic:vTopic,practice:vPractice,tutor:vTutor,voice:vVoice,photo:vPhoto,quizzes:vQuizzes,offline:vOffline,settings:vSettings,alarm:vAlarm,progress:vProg};const page=p?(views[ui.view]||vHome)()+nav():ui.view==='profiles'?vProfiles():vWelcome();
+ $('#app').innerHTML=head(p)+page+(!S.privacy?vPrivacy():'');$('#ov').innerHTML=ui.ring?vRing():''}
+/* ---------- lesson flow ---------- */
+function initStep(){const x=topic(),st=x.steps[ui.step];ui.res=null;ui.loop=null;ui.why=false;if(st&&st.k==='puz')ui.sw=P[st.p].e.filter(e=>e[2]==='sw').map(()=>0);const p=me();p.resume={t:x.id,s:ui.step};save()}
+function startLesson(){const p=me();ui.fin=0;ui.wrong=0;ui.lab={V:6,R:6,R1:4,R2:6,mode:'s',I:1,time:1,turns:5};ui.step=p.resume&&p.resume.t===ui.topic?Math.min(p.resume.s,topic().steps.length-1):0;initStep()}
+function startDpp(){ui.dq={queue:topic().q.map((_,i)=>i),tried:{},c:0,pick:null}}
+function openTopic(id,tab){ui.topic=id;ui.view='topic';ui.tab=tab||'lesson';ui.fc=0;ui.flip=false;startDpp();if(ui.tab==='lesson')startLesson();else ui.fin=0}
+const allQ=()=>LIVE.flatMap(x=>x.q),randQ=()=>{const a=allQ();return a[Math.floor(Math.random()*a.length)]};
+/* ---------- tutor: answers only from the checked concept cards ---------- */
+function speakText(text){try{const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance==='undefined')return;const u=new SpeechSynthesisUtterance(text);u.lang=S.lang===2?'en-IN':'kn-IN';u.rate=.9;if(S.lang!==2&&synth.getVoices){const v=synth.getVoices().find(v=>/^kn[-_]/i.test(v.lang));if(v)u.voice=v}synth.cancel();synth.speak(u)}catch(e){}}
+function ask(q,mode=ui.askMode){q=q.trim();if(!q)return;ui.chat.push({w:'u',x:q});const tk=q.toLowerCase().split(/[\s,.?!;:'"()]+/).filter(w=>w.length>2);
+ const sc=ACTIVE.map(k=>{const c=K[k],kw=c.k.toLowerCase(),hay=(c.t.join(' ')+' '+c.x.join(' ')).toLowerCase();let s=0;tk.forEach(w=>{if(kw.includes(w))s+=2;else if(hay.includes(w))s+=1});return[k,s]}).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ if(sc.length)sc.forEach(([k])=>{let a=L(K[k].x);if(mode==='hint')a=a.split(/[.!?।]/)[0]+'.';if(mode==='solution')a=t('solutionMode')+': '+a;ui.chat.push({w:'b',x:`<b>${L(K[k].t)}:</b> ${a}`,tp:topicOf(k).id})});else ui.chat.push({w:'b',x:t('unsure')});
+ render();const c=$('#chat');if(c&&c.lastElementChild&&c.lastElementChild.scrollIntoView)c.lastElementChild.scrollIntoView({block:'nearest'});if(S.readAloud&&ui.chat.length){const d=document.createElement('div');d.innerHTML=ui.chat[ui.chat.length-1].x;speakText(d.textContent)}}
+let ringInt;
+function ring(){if(ui.ring)return;ui.ring={q:randQ()};clearInterval(ringInt);ringInt=setInterval(()=>{beep(880,.2,'square',0,true);beep(660,.2,'square',.25,true)},700);render()}
+/* ---------- actions ---------- */
+const A={
+addP(){const n=($('#nn').value||'').trim().slice(0,14);if(!n)return $('#nn').focus();const p=newP(n);S.profiles.push(p);S.cur=p.id;ui.view='home';ui.sel=null;save();render()},
+pick(v){S.cur=v;ui.view='home';ui.sel=null;ui.chat=[];save();render()},
+sample(){const d=(...o)=>Object.fromEntries(o.map(x=>[dayKey(x),1]));
+ S.profiles.push(newP('Anu',{xp:46,stars:{t1:3,t2:2},dpp:{t1:{c:3,t:4},t2:{c:1,t:3}},miss:{short:2},days:d(0,1,3)}),newP('Ravi',{xp:20,stars:{t1:1},dpp:{t1:{c:1,t:4}},miss:{used:1,loop:1},days:d(2)}),newP('Kavya',{xp:78,stars:{t1:3,t2:3,t3:2},dpp:{t1:{c:3,t:4},t3:{c:2,t:3}},miss:{magnetic:1,heat:1,short:1},days:d(0,1,2,4)}));save();render()},
+startOnboarding(){ui.view='profiles';render()},demoHint(){ui.demoHint=1;render()},
+switch(){S.cur=null;save();render()},
+nav(v){ui.view=v;if(v==='tutor'&&!ui.chat.length)ui.chat.push({w:'b',x:t('hi')});render()},
+back(){ui.view='map';ui.sel=null;render()},
+node(v){ui.sel=v;sTap();render()},
+open(v){openTopic(v);render()},
+tab(v){ui.tab=v;ui.flip=false;if(v==='dpp')startDpp();if(v==='lesson')startLesson();render()},
+sw(i){if(ui.res)return;ui.sw[i]=ui.sw[i]?0:1;sTap();render()},
+check(){const st=topic().steps[ui.step];
+ if(st.k==='puz'){const r=evalP(P[st.p],ui.sw);ui.res=r.st;ui.loop=r.loop}else if(st.k==='heat')ui.res=ui.lab.I===2&&ui.lab.time===3?'lit':'no';else if(st.k==='em')ui.res=ui.lab.turns===6&&ui.lab.I===2?'lit':'no';else ui.res=Math.abs(labVal(st.k)-2)<.005?'lit':'no';
+ if(ui.res==='lit')sOk();else{ui.wrong++;sBad()}render()},
+retry(){ui.res=null;ui.loop=null;render()},
+seeans(){const p=P[topic().steps[ui.step].p];ui.sw=p.ans.slice();const r=evalP(p,ui.sw);ui.res=r.st;ui.loop=r.loop;ui.why=true;render()},
+whyT(){ui.why=!ui.why;render()},
+next(){const x=topic(),p=me();ui.step++;
+ if(ui.step>=x.steps.length){ui.fin=ui.wrong===0?3:ui.wrong<=2?2:1;p.stars[x.id]=Math.max(p.stars[x.id]||0,ui.fin);p.xp+=10;markDay(p);p.resume=null;save();sOk();beep(1047,.3,'sine',.3)}else initStep();render()},
+mode(v){if(ui.res==='lit')return;ui.lab.mode=v;ui.res=null;render()},
+opt(i){const d=ui.dq,p=me(),qi=d.queue[0],q=topic().q[qi],first=!d.tried[qi];d.pick=+i;d.tried[qi]=1;
+ if(d.pick===q.a){p.xp+=first?3:1;if(first)d.c++;sOk()}else{p.miss[q.m]=(p.miss[q.m]||0)+1;sBad()}save();render()},
+dnext(){const d=ui.dq,x=topic(),p=me(),qi=d.queue.shift();if(d.pick!==x.q[qi].a)d.queue.push(qi);d.pick=null;if(!d.queue.length){p.dpp[x.id]={c:d.c,t:x.q.length};markDay(p);save()}render()},
+dagain(){startDpp();render()},
+flip(){ui.flip=!ui.flip;render()},fcn(){ui.fc++;ui.flip=false;render()},fcp(){ui.fc--;ui.flip=false;render()},
+dl(){const x=topic(),txt='CHECKMATE – '+L(x.n)+'\n\n'+x.c.map(k=>'• '+L(K[k].t)+'\n  '+L(K[k].x)).join('\n\n')+'\n';try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='checkmate-'+x.id+'.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){}},
+send(){const i=$('#ci'),v=i.value;i.value='';ask(v)},
+chipq(v){ui.chat.push({w:'u',x:L(K[v].t)});ui.chat.push({w:'b',x:`<b>${L(K[v].t)}:</b> ${L(K[v].x)}`,tp:topicOf(v).id});render()},
+say(i){try{const d=document.createElement('div');d.innerHTML=ui.chat[i].x;speakText(d.textContent)}catch(e){}},
+mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,fail=()=>{ui.hear=false;ui.chat.push({w:'b',x:t('noMic')});render()};if(!SR)return fail();
+ try{const r=new SR();r.lang=S.lang===0?'kn-IN':'en-IN';ui.hear=true;render();r.onresult=e=>{ui.hear=false;ask(e.results[0][0].transcript)};r.onerror=()=>{if(ui.hear)fail()};r.onend=()=>{if(ui.hear){ui.hear=false;render()}};r.start()}catch(e){fail()}},
+prac(v){openTopic(v,'dpp');render()},quickFlash(){const x=LIVE.find(q=>q.id===ui.topic)||LIVE[0];if(x){openTopic(x.id,'flash');render()}},
+aset(){S.alarm=$('#at').value||'06:00';save();render()},aoff(){S.alarm='';save();render()},
+atest(){setTimeout(ring,5000);beep(600,.08)},
+ropt(i){if(+i===ui.ring.q.a){clearInterval(ringInt);ui.ring=null;const p=me();if(p){p.xp+=1;markDay(p);save()}sOk()}else ui.ring={q:randQ(),bad:true};render()},
+parentView(){ui.pv='all';ui.view='progress';render()},askMode(v){ui.askMode=v;render()},
+voiceSend(){const el=$('#voiceText');const q=(el?el.value:ui.voiceText).trim();if(!q)return;ui.voiceText='';ask(q,ui.askMode)},
+voiceMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){ui.chat.push({w:'b',x:t('noMic')});render();return}try{const r=new SR();r.lang=S.lang===0||S.lang===1?'kn-IN':'en-IN';ui.hear=true;render();r.onresult=e=>{ui.hear=false;ui.voiceText=e.results[0][0].transcript;render();if(S.autoAsk)A.voiceSend()};r.onerror=()=>{ui.hear=false;ui.chat.push({w:'b',x:t('noMic')});render()};r.onend=()=>{if(ui.hear){ui.hear=false;render()}};r.start()}catch(e){ui.hear=false;ui.chat.push({w:'b',x:t('noMic')});render()}},
+pickCamera(){const el=$('#takePhoto');if(el)el.click()},pickGallery(){const el=$('#galleryPhoto');if(el)el.click()},pickTutorPhoto(){const el=$('#ph');if(el)el.click()},
+photoAsk(){const el=$('#photoQuestion'),q=el&&el.value.trim();if(!q)return;ui.view='tutor';if(ui.photoURL)ui.chat.push({w:'u',img:ui.photoURL});ui.chat.push({w:'b',x:t('noOcr')});render();ask(q,'explain')},
+quizStart(mode='quick'){mode=mode==='mock'?'mock':'quick';const pool=allQ(),limit=mode==='mock'?10:5,items=pool.slice(0,Math.min(limit,pool.length));ui.qz={items,i:0,pick:null,score:0,mode};render()},
+quizOpt(i){const z=ui.qz;if(!z||z.pick!==null)return;const q=z.items[z.i],p=me();z.pick=+i;if(z.pick===q.a){z.score++;p.xp+=2;sOk()}else{p.miss[q.m]=(p.miss[q.m]||0)+1;sBad()}save();render()},
+quizNext(){const z=ui.qz;if(!z)return;z.i++;z.pick=null;if(z.i>=z.items.length){markDay(me());save()}render()},
+saveLesson(v){if(!Array.isArray(S.saved))S.saved=[];if(!S.saved.includes(v))S.saved.push(v);save();render()},removeSaved(v){S.saved=(S.saved||[]).filter(x=>x!==v);save();render()},privacySet(v){S.privacy=v;if(v==='essential')S.pageCounts={};save();render()},
+clearData(){if(!confirm(t('clearConfirm')))return;S.profiles=[];S.cur=null;S.saved=[];S.alarm='';save();ui.view='profiles';ui.chat=[];render()},
+pv(v){ui.pv=v;render()},lite(){S.lite=!S.lite;save();render()},mute(){S.mute=!S.mute;save();render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset.v)});
+document.addEventListener('keydown',e=>{const el=e.target;if((e.key==='Enter'||e.key===' ')&&el.matches&&el.matches('g[data-a]')){e.preventDefault();A.sw(el.dataset.v)}else if(e.key==='Enter'&&el.id==='ci')A.send();else if(e.key==='Enter'&&el.id==='nn')A.addP()});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='lang'){S.lang=+el.value;save();render()}
+ else if(el.dataset&&el.dataset.setting){S[el.dataset.setting]=el.checked;save()}
+ else if(['takePhoto','galleryPhoto','ph'].includes(el.id)&&el.files&&el.files[0]){if(ui.photoURL)URL.revokeObjectURL(ui.photoURL);ui.photoURL=URL.createObjectURL(el.files[0]);ui.photoName=el.files[0].name||'';if(el.id==='ph'){ui.chat.push({w:'u',img:ui.photoURL});ui.chat.push({w:'b',x:t('photoMsg')})}render()}});
+document.addEventListener('input',e=>{if(e.target.id==='voiceText'){ui.voiceText=e.target.value;return}const k=e.target.dataset&&e.target.dataset.k;if(!k)return;ui.lab[k]=+e.target.value;if(ui.res==='no')ui.res=null;$('#v_'+k).textContent=ui.lab[k];$('#labout').innerHTML=labOut(topic().steps[ui.step].k)});
+window.addEventListener('online',render);window.addEventListener('offline',render);
+setInterval(()=>{if(!S.alarm||ui.ring)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),key=dayKey()+hm;if(hm===S.alarm&&ui.rang!==key){ui.rang=key;ring()}},5000);
+if(!me())S.cur=null;
+render();
+</script>
+</body>
+</html>
