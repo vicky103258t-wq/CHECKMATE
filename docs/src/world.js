@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { asphaltTexture, crosswalkTexture, sidewalkTexture, sandTexture, facadeTexture, neonSignTexture, glowSprite, pickupTexture } from './textures.js';
+import { asphaltTexture, crosswalkTexture, sidewalkTexture, sandTexture, facadeWindowsTexture, neonSignTexture, glowSprite, pickupTexture } from './textures.js';
 import { createPalm } from './palm.js';
 
 /* soft dark blob that sells ground contact for cars & characters */
@@ -202,6 +202,21 @@ export function buildWorld(scene, renderer, loading) {
   group.add(hotelGroup);
   const neonMats = []; // emissive trims, boosted at night
   const streakMats = []; // neon road reflections, faded in at night
+  const facadeMats = []; // hotel walls: brick PBR + glowing windows at night
+
+  /* real photo-based PBR walls (three.js example assets) */
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = (url, repX, repY) => {
+    loading.item(url);
+    const t = texLoader.load(url, () => loading.done(url));
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repX, repY);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const brickMap = loadTex('assets/tex/brick_diffuse.jpg', 3.2, 2.2);
+  const brickBump = loadTex('assets/tex/brick_bump.jpg', 3.2, 2.2);
+  const brickRough = loadTex('assets/tex/brick_roughness.jpg', 3.2, 2.2);
   const buildingRects = [];
   const zStart = -Z_LEN / 2 + 30;
   const gap = 42;
@@ -211,8 +226,14 @@ export function buildWorld(scene, renderer, loading) {
     const floors = 3 + (idx % 3) + (Math.random() < .3 ? 1 : 0);
     const h = floors * 3.3 + 5;
     const w = 26, d = 20;
-    const tex = facadeTexture(floors, idx);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .85 });
+    const winTex = facadeWindowsTexture(floors, idx);
+    const mat = new THREE.MeshStandardMaterial({
+      map: brickMap,
+      bumpMap: brickBump, bumpScale: 0.9,
+      roughnessMap: brickRough, roughness: 1.0,
+      emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: 0.22,
+    });
+    facadeMats.push(mat);
     const b = new THREE.Mesh(new THREE.BoxGeometry(d, h, w), mat);
     b.position.set(-34, h / 2, z + Math.random() * 4 - 2);
     b.castShadow = true;
@@ -456,6 +477,7 @@ export function buildWorld(scene, renderer, loading) {
         for (const m of neonMats) m.emissiveIntensity = THREE.MathUtils.lerp(DUSK.neon, NIGHT.neon, k);
         bulbMat.emissiveIntensity = THREE.MathUtils.lerp(DUSK.bulb, NIGHT.bulb, k);
         for (const m of streakMats) m.opacity = k * 0.5;
+        for (const m of facadeMats) m.emissiveIntensity = THREE.MathUtils.lerp(0.22, 2.1, k);
         const su = sky.material.uniforms;
         su.rayleigh.value = THREE.MathUtils.lerp(2.6, 0.28, k);
         su.turbidity.value = THREE.MathUtils.lerp(9, 6, k);

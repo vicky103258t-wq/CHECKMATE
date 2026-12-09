@@ -86,7 +86,7 @@ export class NPCs {
       p.z += p.dir * sp * dt;
       if (p.z > 112) { p.z = 112; p.dir = -1; }
       if (p.z < -112) { p.z = -112; p.dir = 1; }
-      p.model.position.set(p.laneX, groundHeightAt(p.laneX), p.z);
+      p.model.position.set(p.laneX, groundHeightAt(p.laneX) + 0.05, p.z);
 
       /* soldier's native forward is +Z: rotation.y = 0 faces +Z, π faces -Z */
       const targetHeading = p.dir > 0 ? 0 : Math.PI;

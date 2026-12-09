@@ -7,7 +7,11 @@ const MAX_REVERSE = -9;
 const WHEELBASE = 2.6;
 
 function setupCarModel(gltf, color) {
-  const car = gltf.scene.clone(true); // each car needs its own object tree
+  const car = new THREE.Group();
+  const inner = gltf.scene.clone(true); // each car needs its own object tree
+  // the ferrari's visual nose is on its -Z side — flip so code-forward (+Z) is the nose
+  inner.rotation.y = Math.PI;
+  car.add(inner);
   const bodyMaterial = new THREE.MeshPhysicalMaterial({
     color, metalness: 1.0, roughness: 0.45, clearcoat: 1.0, clearcoatRoughness: 0.03,
   });
@@ -215,7 +219,7 @@ export class CarSystem {
     car.rotation.y = this.heading;
     const spin = this.active ? this.speed : 0;
     for (const w of car.userData.wheels || []) w.rotation.x -= spin * dt * 2.2;
-    for (const w of car.userData.wheels.slice(0, 2) || []) w.rotation.y = this.steer;
+    for (const w of car.userData.wheels.slice(0, 2) || []) w.rotation.y = -this.steer;
 
     // traffic <-> hero car simple push
     if (this.active) {

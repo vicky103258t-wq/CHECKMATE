@@ -112,6 +112,7 @@ window.__cars = cars; // debug hook
 const npcs = new NPCs(scene, soldierG, flamingoG, world);
 window.__world = world; // debug hook
 window.__npcs = npcs; // debug hook
+window.__player = player; // debug hook
 attachShadow(cars.car, 5.2, 0.04);
 for (const c of [...cars.parked, ...cars.traffic]) attachShadow(c, 5.2, 0.04);
 for (const p of npcs.peds) attachShadow(p.model, 1.4, 0.03);

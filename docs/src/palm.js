@@ -109,6 +109,7 @@ function getShared() {
     frondGeo: frondGeometry(),
     trunkMat: new THREE.MeshStandardMaterial({ map: barkTexture(), color: 0xb99a78, roughness: .95, metalness: 0 }),
     frondMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide }),
+    deadMat: new THREE.MeshStandardMaterial({ color: 0x8a6f42, roughness: .95, metalness: 0, side: THREE.DoubleSide }),
     cocoGeo: new THREE.SphereGeometry(0.14, 8, 6),
     cocoMat: new THREE.MeshStandardMaterial({ color: 0x5a4630, roughness: .9 }),
   };
@@ -126,7 +127,7 @@ export function createPalm(scale = 1) {
 
   const crown = new THREE.Group();
   crown.position.set(1.1 * 1.1, 6.4, 0); // trunk top (bend 1)
-  const n = 10;
+  const n = 13;
   for (let i = 0; i < n; i++) {
     const f = new THREE.Mesh(s.frondGeo, s.frondMat);
     const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
@@ -134,6 +135,14 @@ export function createPalm(scale = 1) {
     f.rotation.z = -0.45 - Math.random() * 0.5;
     f.rotation.x = (Math.random() - 0.5) * 0.25;
     f.castShadow = true;
+    crown.add(f);
+  }
+  /* a few dead brown fronds hanging steeply under the crown — realism cue */
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(s.frondGeo, s.deadMat);
+    const a = (i / 4) * Math.PI * 2 + Math.random() * 1.2;
+    f.rotation.y = a;
+    f.rotation.z = -1.5 - Math.random() * 0.5;
     crown.add(f);
   }
   for (let i = 0; i < 3; i++) {

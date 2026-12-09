@@ -172,6 +172,25 @@ export function facadeTexture(floors, seed = 0) {
   return finish(c);
 }
 
+/* windows-only variant for use as an emissiveMap: black walls, warm lit windows */
+export function facadeWindowsTexture(floors, seed = 0) {
+  const [wall, accent] = DECO[seed % DECO.length];
+  const W = 512, FH = 96;
+  const H = floors * FH + 64;
+  const { c, g } = canvas(W, H);
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, W, H);
+  for (let f = 0; f < floors; f++) {
+    const y = H - 96 - (f + 1) * FH;
+    for (let x = 22; x < W - 80; x += 84) {
+      const lit = Math.random() < .38;
+      g.fillStyle = lit ? `rgba(255,208,140,${.75 + Math.random() * .25})` : 'rgba(20,26,38,0.9)';
+      g.fillRect(x, y + 16, 56, 58);
+    }
+  }
+  return finish(c);
+}
+
 export function neonSignTexture(text, color = '#ff5fa8') {
   const { c, g } = canvas(512, 128);
   g.fillStyle = '#140b1c';

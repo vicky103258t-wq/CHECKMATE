@@ -14,6 +14,7 @@ export class Player {
     scene.add(this.root);
 
     this.model = soldierGltf.scene;
+    this.model.position.y = 0.05; // stride frames plant the feet a hair below the root — keep him on the surface
     this.model.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
