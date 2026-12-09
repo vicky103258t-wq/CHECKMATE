@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundHeightAt } from './world.js';
 
 const WALK = 2.2, RUN = 6.2, ACCEL = 14;
 const PLAYER_R = 0.45;
@@ -16,9 +17,8 @@ export class Player {
     this.model.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
-    // Soldier's native forward is -Z; pre-flip so root.rotation.y = heading is enough
+    // Soldier's native forward is +Z (verified empirically), so root.rotation.y = heading works directly
     this.root.add(this.model);
-    this.model.rotation.y = Math.PI;
 
     this.mixer = new THREE.AnimationMixer(this.model);
     this.clips = {};
@@ -31,7 +31,7 @@ export class Player {
     this.current = 'idle';
     this.actions.idle.play();
 
-    this.pos = new THREE.Vector3(-12.8, 0, 27);
+    this.pos = new THREE.Vector3(-12.8, 0.24, 27);
     this.heading = 0;
     this.vel = 0;
     this.stamina = 1;
@@ -108,6 +108,10 @@ export class Player {
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, this.bounds.minX, this.bounds.maxX);
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, this.bounds.minZ, this.bounds.maxZ);
 
+    // step onto curbs / beach smoothly
+    const groundY = groundHeightAt(this.pos.x);
+    this.pos.y += (groundY - this.pos.y) * Math.min(1, dt * 12);
+
     // animation state
     if (!dir) this.play('idle');
     else if (sprinting) this.play('run');
@@ -135,8 +139,34 @@ export class Player {
     ).multiplyScalar(this.camDist);
     const desired = camTarget.clone().add(offset);
     desired.y = Math.max(desired.y, 0.7);
-    camera.position.lerp(desired, 1 - Math.pow(0.0001, dt));
+    // never let the camera sink through buildings: clamp along the segment
+    const hitT = this.segmentHitT(camTarget, desired);
+    const clamped = hitT < 1 ? camTarget.clone().lerp(desired, hitT * 0.92) : desired;
+    camera.position.lerp(clamped, 1 - Math.pow(0.0001, dt));
     camera.lookAt(camTarget);
+  }
+
+  segmentHitT(from, to) {
+    let best = 1;
+    for (const c of this.colliders) {
+      let tmin = 0, tmax = 1;
+      const d = { x: to.x - from.x, y: 0, z: to.z - from.z };
+      const o = { x: from.x, z: from.z };
+      let hit = true;
+      for (const [ro, rd, lo, hi] of [[o.x, d.x, c.minX, c.maxX], [o.z, d.z, c.minZ, c.maxZ]]) {
+        if (Math.abs(rd) < 1e-6) {
+          if (ro < lo || ro > hi) { hit = false; break; }
+        } else {
+          let t1 = (lo - ro) / rd, t2 = (hi - ro) / rd;
+          if (t1 > t2) [t1, t2] = [t2, t1];
+          tmin = Math.max(tmin, t1);
+          tmax = Math.min(tmax, t2);
+          if (tmin > tmax) { hit = false; break; }
+        }
+      }
+      if (hit && tmin < best && tmin > 0.05) best = tmin;
+    }
+    return best;
   }
 
   exitAt(x, z) {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundHeightAt } from './world.js';
 
 const BODY_COLORS = [0xb4161c, 0x111418, 0xe8e4dc, 0x1d4f8f, 0xc9a23a, 0x2f6e4f, 0x8f1d5f, 0xd94f1d];
 const MAX_SPEED = 47;      // m/s ~ 170 km/h
@@ -17,8 +18,7 @@ function setupCarModel(gltf, color) {
     color: 0x111111, metalness: 0.25, roughness: 0, transmission: 1.0,
   });
   car.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  // ferrari's native forward is -Z; flip so heading math uses +Z convention
-  car.rotation.y = Math.PI;
+  // ferrari's native forward is +Z (verified empirically) — matches heading convention directly
   const body = car.getObjectByName('body');
   if (body) body.material = bodyMaterial;
   for (const rim of ['rim_fl', 'rim_fr', 'rim_rl', 'rim_rr', 'trim']) {
@@ -39,6 +39,21 @@ export class CarSystem {
     this.colliders = colliders;
     this.bounds = worldBounds;
 
+    /* skid mark pool (fading black quads) */
+    this.skidGeo = new THREE.PlaneGeometry(0.32, 1.15);
+    this.skidPool = [];
+    this.skidNext = 0;
+    const SKID_MAX = 140;
+    for (let i = 0; i < SKID_MAX; i++) {
+      const m = new THREE.Mesh(this.skidGeo, new THREE.MeshBasicMaterial({ color: 0x0c0c0e, transparent: true, opacity: 0, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.035;
+      m.visible = false;
+      m.userData.life = 0;
+      scene.add(m);
+      this.skidPool.push(m);
+    }
+
     /* ---- the hero car (drivable), parked by the sidewalk ---- */
     this.car = setupCarModel(ferrariGltf, 0xb4161c);
     this.pos = new THREE.Vector3(-8.1, 0, 26.5);
@@ -58,6 +73,7 @@ export class CarSystem {
     for (const spot of parkingSpots.slice(0, nParked)) {
       const c = setupCarModel(ferrariGltf, BODY_COLORS[ci % BODY_COLORS.length]);
       c.position.copy(spot);
+      c.position.y = 0.02;
       c.rotation.y = (ci % 2 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.06;
       scene.add(c);
       this.parked.push(c);
@@ -138,9 +154,29 @@ export class CarSystem {
       this.vel.copy(fwdNew.multiplyScalar(newVf).add(rightNew.multiplyScalar(latV)));
       this.speed = newVf;
 
+      // lay skid marks while sliding
+      this.slip = Math.abs(latV);
+      if (this.slip > 1.6 || (handbrake && Math.abs(newVf) > 4)) {
+        for (const side of [-0.85, 0.85]) {
+          const off = new THREE.Vector3(Math.cos(this.heading), 0, -Math.sin(this.heading)).multiplyScalar(side);
+          const back = new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading)).multiplyScalar(-1.35);
+          const s = this.skidPool[this.skidNext];
+          this.skidNext = (this.skidNext + 1) % this.skidPool.length;
+          s.position.set(this.pos.x + off.x + back.x, groundHeightAt(this.pos.x) + 0.015, this.pos.z + off.z + back.z);
+          s.rotation.z = -this.heading;
+          s.material.opacity = 0.5;
+          s.userData.life = 14;
+          s.visible = true;
+        }
+      }
+
       this.pos.x += this.vel.x * dt;
       this.pos.z += this.vel.y * dt;
     }
+
+    // follow road / beach height smoothly
+    const groundY = groundHeightAt(this.pos.x);
+    this.pos.y += (groundY - this.pos.y) * Math.min(1, dt * 10);
 
     // collisions (always, so parked traffic respects nothing / hero car always solid)
     if (this.active) this.collide();
@@ -165,6 +201,15 @@ export class CarSystem {
           this.pos.z += (dz / d) * (4.2 - d);
           this.vel.multiplyScalar(0.7);
         }
+      }
+    }
+
+    // fade skid marks
+    for (const s of this.skidPool) {
+      if (s.userData.life > 0) {
+        s.userData.life -= dt;
+        s.material.opacity = Math.min(0.5, s.userData.life * 0.08);
+        if (s.userData.life <= 0) s.visible = false;
       }
     }
 
@@ -202,7 +247,7 @@ export class CarSystem {
   exitSpot() {
     const side = new THREE.Vector3(Math.cos(this.heading), 0, -Math.sin(this.heading)).multiplyScalar(2.4);
     const p = this.pos.clone().add(side);
-    p.y = 0;
+    p.y = groundHeightAt(p.x);
     return p;
   }
 }

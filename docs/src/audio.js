@@ -81,6 +81,27 @@ export class GameAudio {
     }
   }
 
+  horn() {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+    g.gain.setValueAtTime(0.14, t + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 1800;
+    for (const fr of [392, 494]) {
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = fr;
+      o.connect(f);
+      o.start(t); o.stop(t + 0.52);
+    }
+    f.connect(g).connect(ctx.destination);
+  }
+
   pickup() {
     if (!this.ctx) return;
     const ctx = this.ctx;

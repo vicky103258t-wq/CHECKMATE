@@ -8,7 +8,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
-import { buildWorld, getColliders } from './world.js';
+import { buildWorld, getColliders, makeContactShadow } from './world.js';
+import { animatePalms } from './palm.js';
 import { Player } from './player.js';
 import { CarSystem } from './car.js';
 import { NPCs } from './npc.js';
@@ -86,6 +87,15 @@ const loadGLTF = (url, name) => new Promise((res, rej) => {
 });
 
 const world = buildWorld(scene, renderer, loading);
+
+/* soft contact shadows under everything that moves */
+const shadows = [];
+function attachShadow(entity, size, lift) {
+  const s = makeContactShadow(size);
+  s.position.y = lift;
+  entity.add(s);
+  shadows.push(s);
+}
 const [ferrariG, soldierG, flamingoG] = await Promise.all([
   loadGLTF('assets/models/ferrari.glb', 'ferrari'),
   loadGLTF('assets/models/Soldier.glb', 'soldier'),
@@ -96,8 +106,15 @@ const [ferrariG, soldierG, flamingoG] = await Promise.all([
 const worldBounds = { minX: -46, maxX: 74, minZ: -118, maxZ: 118 };
 const colliders = getColliders();
 const player = new Player(scene, soldierG, colliders, worldBounds);
+attachShadow(player.model, 1.6, 0.03);
 const cars = new CarSystem(scene, ferrariG, colliders, worldBounds, world.parkingSpots);
+window.__cars = cars; // debug hook
 const npcs = new NPCs(scene, soldierG, flamingoG, world);
+window.__world = world; // debug hook
+window.__npcs = npcs; // debug hook
+attachShadow(cars.car, 5.2, 0.04);
+for (const c of [...cars.parked, ...cars.traffic]) attachShadow(c, 5.2, 0.04);
+for (const p of npcs.peds) attachShadow(p.model, 1.4, 0.03);
 const hud = new HUD(world);
 const audio = new GameAudio();
 
@@ -134,6 +151,15 @@ function checkPickups(pos) {
     }
   }
 }
+
+/* ================= night mode (N) + horn (H) ================= */
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyN' && started) {
+    world.night.target = world.night.target ? 0 : 1;
+    hud.toast(world.night.target ? 'NIGHTFALL — THE STRIP WAKES UP' : 'BACK TO DUSK', 2000);
+  }
+  if (e.code === 'KeyH' && driving) audio.horn();
+});
 
 /* ================= enter / exit car ================= */
 window.addEventListener('keydown', (e) => {
@@ -176,6 +202,7 @@ function animate() {
 
   const focusPos = driving ? cars.pos : player.pos;
   world.update(t, dt, focusPos);
+  animatePalms(world.palms, t);
 
   // pickup collection by player or car
   checkPickups(focusPos);
@@ -195,7 +222,20 @@ function animate() {
     player.camDist = THREE.MathUtils.lerp(player.camDist, 6.5, dt);
   }
 
+  // speed feel: widen FOV as the car flies
+  const speedFov = 58 + (driving ? Math.min(14, Math.abs(cars.speed) * 0.3) : 0);
+  if (Math.abs(camera.fov - speedFov) > 0.05) {
+    camera.fov += (speedFov - camera.fov) * Math.min(1, dt * 4);
+    camera.updateProjectionMatrix();
+  }
+
+  // night bloom boost
+  if (!LOWGFX && typeof window.__nightT === 'number') {
+    bloom.strength = 0.42 + window.__nightT * 0.5;
+  }
+
   audio.update();
+  window.__playerPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
   if (started) hud.update(focusPos, driving ? cars.heading : player.heading, [cars.car, ...cars.traffic]);
 
   // interaction prompt

@@ -5,11 +5,46 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { asphaltTexture, crosswalkTexture, sidewalkTexture, sandTexture, facadeTexture, neonSignTexture, glowSprite, pickupTexture } from './textures.js';
 import { createPalm } from './palm.js';
 
+/* soft dark blob that sells ground contact for cars & characters */
+let contactTex = null;
+function getContactTex() {
+  if (contactTex) return contactTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+  grd.addColorStop(0, 'rgba(0,0,0,0.78)');
+  grd.addColorStop(0.5, 'rgba(0,0,0,0.42)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  contactTex = new THREE.CanvasTexture(c);
+  return contactTex;
+}
+export function makeContactShadow(size) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshBasicMaterial({ map: getContactTex(), transparent: true, depthWrite: false, opacity: 0.85 })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.renderOrder = 1;
+  return m;
+}
+
 export const ROAD_HALF = 9;          // road spans x in [-9, 9]
 const BEACH_X0 = 15, BEACH_X1 = 62;  // sand strip
 const Z_LEN = 240;                   // strip runs -Z_LEN/2 .. +Z_LEN/2
 
 const colliders = []; // {minX,maxX,minZ,maxZ}
+
+/* walkable ground height: sidewalks are raised 24cm, road is asphalt, beach is sand */
+export function groundHeightAt(x) {
+  if (x > -16 && x < -9) return 0.24;      // west sidewalk
+  if (x >= -9 && x <= 9) return 0.02;      // road
+  if (x > 9 && x <= 16) return 0.24;       // east sidewalk
+  if (x > 16 && x <= 64) return 0.06;      // beach
+  return 0.01;                             // city side
+}
 export function addCollider(cx, cz, hx, hz) {
   colliders.push({ minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz });
 }
@@ -155,9 +190,17 @@ export function buildWorld(scene, renderer, loading) {
   wet.receiveShadow = true;
   group.add(wet);
 
+  // shoreline foam — breathes in and out with the swell
+  const foamMat = new THREE.MeshBasicMaterial({ color: 0xeaf6f4, transparent: true, opacity: 0.3, depthWrite: false });
+  const foam = new THREE.Mesh(new THREE.PlaneGeometry(2.6, Z_LEN + 30), foamMat);
+  foam.rotation.x = -Math.PI / 2;
+  foam.position.set(BEACH_X1 + 1.5, 0.09, 0);
+  group.add(foam);
+
   /* ================= ART-DECO HOTELS ================= */
   const hotelGroup = new THREE.Group();
   group.add(hotelGroup);
+  const neonMats = []; // emissive trims, boosted at night
   const buildingRects = [];
   const zStart = -Z_LEN / 2 + 30;
   const gap = 42;
@@ -180,6 +223,7 @@ export function buildWorld(scene, renderer, loading) {
     // roof trim (neon edge)
     const trimColor = new THREE.Color(NEON[idx % NEON.length]);
     const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, emissive: trimColor, emissiveIntensity: 2.2 });
+    neonMats.push(trimMat);
     const trim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, w + 0.6), trimMat);
     trim.position.set(-34 + d / 2 - 0.1, h + 0.2, b.position.z);
     hotelGroup.add(trim);
@@ -324,9 +368,13 @@ export function buildWorld(scene, renderer, loading) {
   group.add(pickups);
 
   /* ================= EXPORT ================= */
+  const night = { target: 0, t: 0 }; // 0 = dusk, 1 = night
+  const DUSK = { sunI: 2.6, hemiI: 0.55, fog: new THREE.Color(0xe89bb0), env: 0.9, neon: 2.2, bulb: 3, bloomSky: 0.82 };
+  const NIGHT = { sunI: 0.10, hemiI: 0.14, fog: new THREE.Color(0x0a1026), env: 0.22, neon: 4.5, bulb: 6 };
+
   return {
     group, water, sun, palms, pickups, pkPositions, parkingSpots,
-    buildingRects, Z_LEN,
+    buildingRects, Z_LEN, night,
     update(t, dt, focus) {
       if (focus) {
         sun.position.set(focus.x + sunDir.x * 120, sunDir.y * 120 + 20, focus.z + sunDir.z * 120);
@@ -337,6 +385,29 @@ export function buildWorld(scene, renderer, loading) {
       for (const p of pickups.children) {
         p.rotation.y += dt * 1.6;
         p.position.y = 1.3 + Math.sin(t * 2 + p.position.z) * 0.18;
+      }
+
+      // shoreline foam breathing
+      foam.position.x = BEACH_X1 + 1.5 + Math.sin(t * 0.5) * 1.6;
+      foamMat.opacity = 0.22 + 0.14 * (0.5 + 0.5 * Math.sin(t * 0.5 + Math.PI * 0.4));
+
+      // ---- dusk <-> night blend ----
+      if (night.t !== night.target) {
+        const dir = Math.sign(night.target - night.t);
+        night.t = THREE.MathUtils.clamp(night.t + dir * dt * 0.5, 0, 1);
+        const k = night.t;
+        sun.intensity = THREE.MathUtils.lerp(DUSK.sunI, NIGHT.sunI, k);
+        hemi.intensity = THREE.MathUtils.lerp(DUSK.hemiI, NIGHT.hemiI, k);
+        scene.fog.color.copy(DUSK.fog).lerp(NIGHT.fog, k);
+        if (scene.environmentIntensity !== undefined) scene.environmentIntensity = THREE.MathUtils.lerp(DUSK.env, NIGHT.env, k);
+        for (const m of neonMats) m.emissiveIntensity = THREE.MathUtils.lerp(DUSK.neon, NIGHT.neon, k);
+        bulbMat.emissiveIntensity = THREE.MathUtils.lerp(DUSK.bulb, NIGHT.bulb, k);
+        const su = sky.material.uniforms;
+        su.rayleigh.value = THREE.MathUtils.lerp(2.6, 0.28, k);
+        su.turbidity.value = THREE.MathUtils.lerp(9, 6, k);
+        su.mieCoefficient.value = THREE.MathUtils.lerp(0.006, 0.003, k);
+        if (scene.environment) scene.environmentIntensity = THREE.MathUtils.lerp(DUSK.env, NIGHT.env, k);
+        window.__nightT = k;
       }
     },
   };

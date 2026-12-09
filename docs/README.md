@@ -49,6 +49,8 @@ Then open <http://localhost:8000>.
 | `Shift` | sprint (drains stamina) |
 | `E` | enter / exit car |
 | `Space` | handbrake (drift) |
+| `N` | toggle night mode (neon lights up) |
+| `H` | horn |
 | mouse drag | look around |
 | mouse wheel | zoom camera |
 | `C` | (reserved) camera modes |
