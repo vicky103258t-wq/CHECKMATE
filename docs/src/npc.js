@@ -100,6 +100,7 @@ export class NPCs {
       const other = p.jog ? p.walk : p.run;
       target.weight = Math.min(1, target.weight + dt * 2.5);
       other.weight = Math.max(0, other.weight - dt * 2.5);
+      target.timeScale = THREE.MathUtils.clamp(sp / 1.55, 0.6, 1.9);
       p.mixer.update(dt);
     }
 

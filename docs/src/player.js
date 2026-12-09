@@ -118,6 +118,12 @@ export class Player {
     else if (sprinting) this.play('run');
     else this.play('walk');
 
+    // sync stride speed to ground speed so feet never skate/moonwalk
+    const walkA = this.actions.walk, runA = this.actions.run, idleA = this.actions.idle;
+    if (walkA) walkA.timeScale = THREE.MathUtils.clamp(this.vel / 1.55, 0.6, 1.9);
+    if (runA) runA.timeScale = THREE.MathUtils.clamp(this.vel / 4.6, 0.6, 1.9);
+    if (idleA) idleA.timeScale = 1;
+
     this.root.position.copy(this.pos);
     this.root.rotation.y = this.heading;
     this.mixer.update(dt);
