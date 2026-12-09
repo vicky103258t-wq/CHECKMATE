@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VICE SHORES — Ocean Drive</title>
+<style>
+  :root { --hud: #ffd9f0; --hud-dim: rgba(255, 217, 240, .55); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0514; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+  #game { position: fixed; inset: 0; display: block; }
+
+  /* ---------- Loading ---------- */
+  #loading {
+    position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(120% 120% at 50% 110%, #ff5f9e 0%, #7b2ff7 38%, #17072e 78%, #0a0514 100%);
+    transition: opacity .8s ease; color: #fff;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading h1 {
+    font-size: clamp(42px, 8vw, 92px); letter-spacing: .12em; font-weight: 900;
+    color: #ffe3f2;
+    text-shadow: 0 0 12px #ff8ad4, 0 0 34px rgba(255, 110, 199, .75), 0 4px 0 rgba(140, 60, 200, .55);
+    font-style: italic;
+  }
+  #loading .sub { letter-spacing: .5em; font-size: 13px; color: var(--hud-dim); text-transform: uppercase; }
+  #bar { width: min(420px, 70vw); height: 5px; background: rgba(255,255,255,.14); border-radius: 4px; overflow: hidden; }
+  #bar > div { height: 100%; width: 0%; border-radius: 4px; background: linear-gradient(90deg, #ff8ad4, #b06cff); box-shadow: 0 0 14px #ff8ad4; transition: width .2s ease; }
+  #tip { font-size: 12px; color: var(--hud-dim); letter-spacing: .1em; }
+
+  /* ---------- Title screen ---------- */
+  #title {
+    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; cursor: pointer;
+    background: linear-gradient(180deg, rgba(10,5,20,.28) 0%, rgba(10,5,20,.66) 100%);
+    opacity: 1; transition: opacity .7s ease; color: #fff; text-align: center;
+  }
+  #title.hidden { opacity: 0; pointer-events: none; }
+  #title h1 {
+    font-size: clamp(40px, 7vw, 84px); font-weight: 900; font-style: italic; letter-spacing: .1em;
+    color: #ffe3f2;
+    text-shadow: 0 0 12px #ff8ad4, 0 0 40px rgba(255, 110, 199, .8), 0 4px 0 rgba(140, 60, 200, .55);
+  }
+  #title .tag { font-size: 13px; letter-spacing: .42em; color: var(--hud-dim); text-transform: uppercase; }
+  #title .go {
+    margin-top: 18px; font-size: 15px; letter-spacing: .28em; padding: 14px 44px;
+    border: 1px solid rgba(255, 190, 230, .5); border-radius: 40px; color: #ffd9f0;
+    background: rgba(255, 122, 198, .1); backdrop-filter: blur(6px);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 26px rgba(255,122,198,.55); } }
+  #title .keys { margin-top: 26px; font-size: 12px; line-height: 2; color: var(--hud-dim); }
+  #title .keys b { color: #ffd9f0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 5px; padding: 1px 7px; margin: 0 2px; font-weight: 600; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  #hud.on { opacity: 1; }
+
+  #minimap {
+    position: absolute; right: 22px; bottom: 22px; width: 190px; height: 190px;
+    border-radius: 50%; border: 2px solid rgba(255, 190, 230, .4);
+    box-shadow: 0 0 24px rgba(0,0,0,.5), inset 0 0 30px rgba(0,0,0,.45); overflow: hidden;
+  }
+  #minimap canvas { width: 100%; height: 100%; }
+
+  #vitals { position: absolute; left: 22px; bottom: 22px; width: 230px; }
+  .bar-label { font-size: 10px; letter-spacing: .3em; color: var(--hud-dim); margin-bottom: 4px; }
+  #healthbar { height: 9px; border-radius: 5px; background: rgba(0,0,0,.45); overflow: hidden; border: 1px solid rgba(255,255,255,.16); }
+  #healthbar > div { height: 100%; width: 100%; background: linear-gradient(90deg, #ff5f9e, #ff9f6e); box-shadow: 0 0 10px rgba(255,95,158,.7); transition: width .25s ease; }
+  #staminabar { height: 5px; margin-top: 6px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+  #staminabar > div { height: 100%; width: 100%; background: linear-gradient(90deg, #6ee7ff, #8f6eff); transition: width .1s ease; }
+
+  #speedo {
+    position: absolute; right: 238px; bottom: 40px; text-align: right; opacity: 0; transition: opacity .4s ease;
+  }
+  #speedo.on { opacity: 1; }
+  #speedo .num { font-size: 44px; font-weight: 800; font-style: italic; color: #fff; text-shadow: 0 0 18px rgba(255,122,198,.8); line-height: 1; }
+  #speedo .unit { font-size: 11px; letter-spacing: .3em; color: var(--hud-dim); }
+
+  #prompt {
+    position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+    font-size: 14px; letter-spacing: .12em; color: #fff; background: rgba(10,5,20,.55);
+    border: 1px solid rgba(255,190,230,.35); border-radius: 30px; padding: 9px 22px;
+    backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s ease; white-space: nowrap;
+  }
+  #prompt.on { opacity: 1; }
+  #prompt b { color: #ffd9f0; }
+
+  #objective {
+    position: absolute; left: 22px; top: 22px; font-size: 12px; letter-spacing: .14em;
+    color: var(--hud-dim); background: rgba(10,5,20,.45); border: 1px solid rgba(255,255,255,.12);
+    padding: 10px 16px; border-radius: 12px; backdrop-filter: blur(4px);
+  }
+  #objective b { color: #ffd9f0; }
+  #clock {
+    position: absolute; left: 22px; top: 74px; font-size: 11px; letter-spacing: .3em; color: var(--hud-dim);
+  }
+  #toast {
+    position: absolute; left: 50%; top: 12%; transform: translateX(-50%);
+    font-size: 20px; font-weight: 800; font-style: italic; letter-spacing: .2em; color: #fff;
+    text-shadow: 0 0 22px rgba(255,122,198,.9); opacity: 0; transition: opacity .3s ease; text-transform: uppercase;
+  }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="loading">
+    <h1>VICE SHORES</h1>
+    <div class="sub">Ocean Drive &middot; Dusk</div>
+    <div id="bar"><div></div></div>
+    <div id="tip">loading the strip&hellip;</div>
+  </div>
+
+  <div id="title" class="hidden">
+    <h1>VICE SHORES</h1>
+    <div class="tag">Ocean Drive &middot; Dusk</div>
+    <div class="go">CLICK TO START</div>
+    <div class="keys">
+      <b>W A S D</b> move &nbsp; <b>SHIFT</b> sprint &nbsp; <b>E</b> enter / exit car<br/>
+      <b>MOUSE DRAG</b> look &nbsp; <b>W A S D</b> drive &nbsp; <b>SPACE</b> handbrake &nbsp; <b>C</b> camera<br/>
+      <b>N</b> night mode &nbsp; <b>H</b> horn
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="minimap"><canvas id="minimap-canvas" width="380" height="380"></canvas></div>
+    <div id="vitals">
+      <div class="bar-label">HEALTH</div>
+      <div id="healthbar"><div></div></div>
+      <div id="staminabar"><div></div></div>
+    </div>
+    <div id="speedo"><div class="num">0</div><div class="unit">KM/H</div></div>
+    <div id="prompt"></div>
+    <div id="objective">Neon shards <b><span id="pickup-count">0</span> / 10</b> &nbsp;&mdash;&nbsp; hunt them down the strip</div>
+    <div id="clock">DUSK &middot; 86&deg;F &middot; OCEAN DRIVE</div>
+    <div id="toast"></div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
