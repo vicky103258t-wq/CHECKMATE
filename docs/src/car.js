@@ -30,6 +30,21 @@ function setupCarModel(gltf, color) {
   const wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr']
     .map((n) => car.getObjectByName(n)).filter(Boolean);
   car.userData.wheels = wheels;
+
+  /* ---- running lights: tails / heads (emissive quads glued to the body) ---- */
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x330606, emissive: 0xff1a1a, emissiveIntensity: 0.6 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0x555544, emissive: 0xfff2cc, emissiveIntensity: 0.4 });
+  const lightGeo = new THREE.BoxGeometry(0.34, 0.11, 0.06);
+  for (const sx of [-0.55, 0.55]) {
+    const tail = new THREE.Mesh(lightGeo, tailMat);
+    tail.position.set(sx, 0.62, -2.02);
+    car.add(tail);
+    const head = new THREE.Mesh(lightGeo, headMat);
+    head.position.set(sx, 0.58, 2.02);
+    car.add(head);
+  }
+  car.userData.tailMat = tailMat;
+  car.userData.headMat = headMat;
   return car;
 }
 
@@ -61,6 +76,8 @@ export class CarSystem {
     this.vel = new THREE.Vector2(0, 0); // world-space velocity (x, z)
     this.speed = 0;
     this.steer = 0;
+    this.prevSpeed = 0;
+    this.rollS = 0;
     this.active = false; // player driving?
     scene.add(this.car);
     this.car.position.copy(this.pos);
@@ -91,6 +108,15 @@ export class CarSystem {
       scene.add(c);
       this.traffic.push(c);
     }
+
+    /* ---- hero headlight beam (night only) ---- */
+    this.beam = new THREE.SpotLight(0xfff1d0, 0, 42, 0.5, 0.45, 1.6);
+    this.beam.position.set(0, 0.9, 2.0);
+    this.beamTarget = new THREE.Object3D();
+    this.beamTarget.position.set(0, 0.2, 14);
+    this.car.add(this.beam, this.beamTarget);
+    this.beam.target = this.beamTarget;
+
   }
 
   nearestEntry(playerPos) {
@@ -211,6 +237,29 @@ export class CarSystem {
         s.material.opacity = Math.min(0.5, s.userData.life * 0.08);
         if (s.userData.life <= 0) s.visible = false;
       }
+    }
+
+    // running lights react to night + braking
+    const nightT = (typeof window.__nightT === 'number') ? window.__nightT : 0;
+    const braking = this.active && (keys['KeyS'] || keys['ArrowDown'] || keys['Space']);
+    const carSet = [this.car, ...this.traffic, ...this.parked];
+    for (const c of carSet) {
+      const tm = c.userData.tailMat, hm = c.userData.headMat;
+      if (tm) tm.emissiveIntensity = 0.5 + nightT * 2.6 + (c === this.car && braking ? 3.2 : 0);
+      if (hm) hm.emissiveIntensity = 0.35 + nightT * 3.4;
+    }
+    this.beam.intensity = window.__beamOff ? 0 : nightT * (this.active ? 2400 : 500);
+
+    // visual body roll & pitch (hero only)
+    if (this.active) {
+      const accel = (this.speed - this.prevSpeed) / Math.max(dt, 1e-4);
+      this.prevSpeed = this.speed;
+      this.rollS = (this.rollS ?? 0) + (accel - (this.rollS ?? 0)) * Math.min(1, dt * 5);
+      car.rotation.order = 'YXZ';
+      car.rotation.z = -this.steer * Math.min(Math.abs(this.speed), 26) * 0.004;
+      car.rotation.x = THREE.MathUtils.clamp(-this.rollS * 0.0022, -0.03, 0.03);
+    } else {
+      car.rotation.z = 0; car.rotation.x = 0;
     }
 
     // engine audio + speedo handled via hud/audio callbacks

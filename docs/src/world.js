@@ -201,6 +201,7 @@ export function buildWorld(scene, renderer, loading) {
   const hotelGroup = new THREE.Group();
   group.add(hotelGroup);
   const neonMats = []; // emissive trims, boosted at night
+  const streakMats = []; // neon road reflections, faded in at night
   const buildingRects = [];
   const zStart = -Z_LEN / 2 + 30;
   const gap = 42;
@@ -255,6 +256,36 @@ export function buildWorld(scene, renderer, loading) {
       hotelGroup.add(glow);
     }
 
+    // neon reflecting off the road at night (additive streak)
+    if (!LOWGFX) {
+      const sc = document.createElement('canvas');
+      sc.width = 64; sc.height = 256;
+      const sg = sc.getContext('2d');
+      const grad = sg.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(0.5, NEON[idx % NEON.length]);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      sg.fillStyle = grad;
+      sg.fillRect(0, 0, 64, 256);
+      const sx = sg.createLinearGradient(0, 0, 64, 0);
+      sx.addColorStop(0, 'rgba(0,0,0,1)');
+      sx.addColorStop(0.5, 'rgba(0,0,0,0)');
+      sx.addColorStop(1, 'rgba(0,0,0,1)');
+      sg.globalCompositeOperation = 'destination-out';
+      sg.fillStyle = sx;
+      sg.fillRect(0, 0, 64, 256);
+      const streakMat = new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(sc), transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      streakMats.push(streakMat);
+      const streak = new THREE.Mesh(new THREE.PlaneGeometry(7, 26), streakMat);
+      streak.rotation.x = -Math.PI / 2;
+      streak.position.set(-6.5, 0.03, b.position.z);
+      streak.renderOrder = 2;
+      group.add(streak);
+    }
+
     // entrance canopy
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(4, 0.3, 10), new THREE.MeshStandardMaterial({ color: 0xff5fa8, emissive: 0xff5fa8, emissiveIntensity: .8, roughness: .6 }));
     canopy.position.set(-34 + d / 2 + 2, 3.4, b.position.z);
@@ -286,7 +317,9 @@ export function buildWorld(scene, renderer, loading) {
   const lampMat = new THREE.MeshStandardMaterial({ color: 0x2a3038, roughness: .6, metalness: .6 });
   const bulbMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffc477, emissiveIntensity: 3 });
   const glowTex = LOWGFX ? null : glowSprite('#ffca7a');
+  const lampZs = [];
   for (let z = -Z_LEN / 2 + 12; z <= Z_LEN / 2 - 12; z += 30) {
+    lampZs.push(z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 6.4, 8), lampMat);
     pole.position.set(10.4, 3.2, z);
     pole.castShadow = true;
@@ -304,6 +337,17 @@ export function buildWorld(scene, renderer, loading) {
       group.add(glow);
     }
     addCollider(10.4, z, 0.25, 0.25);
+  }
+
+  /* lamp light pool: a few real PointLights that hop to the lamps
+     nearest the player, switched on as night falls */
+  const lampLights = [];
+  const NLIGHTS = LOWGFX ? 2 : 4;
+  for (let i = 0; i < NLIGHTS; i++) {
+    const pl = new THREE.PointLight(0xffc477, 0, 22, 1.8);
+    pl.position.set(9, 5.9, 0);
+    group.add(pl);
+    lampLights.push(pl);
   }
 
   /* ================= PARKED CARS (static bodies) ================= */
@@ -382,6 +426,15 @@ export function buildWorld(scene, renderer, loading) {
       }
       const wt = performance.now() * 0.0006;
       if (water.material.uniforms.time) water.material.uniforms.time.value = wt;
+
+      // lamp pool follows the player down the strip
+      if (focus) {
+        const zs = lampZs.map(z => ({ z, d: Math.abs(z - focus.z) })).sort((a, b) => a.d - b.d);
+        for (let i = 0; i < lampLights.length; i++) {
+          lampLights[i].position.z = zs[i].z;
+          lampLights[i].intensity = window.__lampOff ? 0 : night.t * 750;
+        }
+      }
       for (const p of pickups.children) {
         p.rotation.y += dt * 1.6;
         p.position.y = 1.3 + Math.sin(t * 2 + p.position.z) * 0.18;
@@ -402,6 +455,7 @@ export function buildWorld(scene, renderer, loading) {
         if (scene.environmentIntensity !== undefined) scene.environmentIntensity = THREE.MathUtils.lerp(DUSK.env, NIGHT.env, k);
         for (const m of neonMats) m.emissiveIntensity = THREE.MathUtils.lerp(DUSK.neon, NIGHT.neon, k);
         bulbMat.emissiveIntensity = THREE.MathUtils.lerp(DUSK.bulb, NIGHT.bulb, k);
+        for (const m of streakMats) m.opacity = k * 0.5;
         const su = sky.material.uniforms;
         su.rayleigh.value = THREE.MathUtils.lerp(2.6, 0.28, k);
         su.turbidity.value = THREE.MathUtils.lerp(9, 6, k);

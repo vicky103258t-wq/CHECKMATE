@@ -234,6 +234,13 @@ function animate() {
     bloom.strength = 0.42 + window.__nightT * 0.5;
   }
 
+  // subtle speed shake (driving fast feels alive)
+  if (driving && !LOWGFX) {
+    const amp = Math.min(0.045, Math.abs(cars.speed) * 0.0011);
+    camera.position.y += Math.sin(t * 41) * amp;
+    camera.position.x += Math.sin(t * 27 + 1.7) * amp * 0.6;
+  }
+
   audio.update();
   window.__playerPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
   if (started) hud.update(focusPos, driving ? cars.heading : player.heading, [cars.car, ...cars.traffic]);
