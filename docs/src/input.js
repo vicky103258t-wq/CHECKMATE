@@ -13,7 +13,8 @@ export function initInput(dom) {
     if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => { input.keys[e.code] = false; });
-  window.addEventListener('blur', () => { input.keys = {}; });
+  // clear in place — replacing the object would orphan every live reference
+  window.addEventListener('blur', () => { for (const k in input.keys) input.keys[k] = false; });
 
   dom.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;

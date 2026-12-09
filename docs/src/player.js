@@ -55,7 +55,7 @@ export class Player {
   }
 
   inputDir() {
-    const k = (window.__input_keys || {});
+    const k = (window.__input_keys || {}); // live reference — never replaced (see input.js blur)
     let x = 0, z = 0;
     if (k['KeyW'] || k['ArrowUp']) z -= 1;
     if (k['KeyS'] || k['ArrowDown']) z += 1;
@@ -74,7 +74,7 @@ export class Player {
     }
 
     const dir = this.inputDir();
-    const sprinting = (window.__input_keys['ShiftLeft'] || window.__input_keys['ShiftRight']) && this.stamina > 0.02 && !!dir;
+    const sprinting = (k['ShiftLeft'] || k['ShiftRight']) && this.stamina > 0.02 && !!dir;
     if (sprinting) this.stamina = Math.max(0, this.stamina - dt * 0.16);
     else this.stamina = Math.min(1, this.stamina + dt * 0.22);
 
