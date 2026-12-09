@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { groundHeightAt } from './world.js';
 
-const WALK = 2.2, RUN = 6.2, ACCEL = 14;
+const WALK = 2.9, RUN = 6.6, ACCEL = 26;
 const PLAYER_R = 0.45;
 
 export class Player {
@@ -172,6 +172,21 @@ export class Player {
 
   exitAt(x, z) {
     this.pos.set(x, 0, z);
+    // never let the player materialise inside a collider (lamp / palm / wall)
+    for (let it = 0; it < 3; it++) {
+      for (const c of this.colliders) {
+        const cx = THREE.MathUtils.clamp(this.pos.x, c.minX, c.maxX);
+        const cz = THREE.MathUtils.clamp(this.pos.z, c.minZ, c.maxZ);
+        const dx = this.pos.x - cx, dz = this.pos.z - cz;
+        const d2 = dx * dx + dz * dz;
+        const R = 0.8;
+        if (d2 < R * R) {
+          const d = Math.max(Math.sqrt(d2), 1e-4);
+          this.pos.x += (dx / d) * (R - d);
+          this.pos.z += (dz / d) * (R - d);
+        }
+      }
+    }
     this.root.visible = true;
     this.active = true;
   }

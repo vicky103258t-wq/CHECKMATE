@@ -166,8 +166,16 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || !started) return;
   if (!driving) {
+    const other = cars.nearestOther(player.pos);
     const d = cars.car.position.distanceTo(player.pos);
-    if (d < cars.nearRadius) {
+    if (other && other.dist < 5.5 && other.dist < d) {
+      cars.takeOver(other.car);
+      driving = true;
+      player.active = false;
+      player.root.visible = false;
+      cars.enter();
+      hud.toast('NICE PICK — GO', 1600);
+    } else if (d < cars.nearRadius) {
       driving = true;
       player.active = false;
       player.root.visible = false;

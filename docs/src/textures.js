@@ -50,6 +50,41 @@ export function asphaltTexture() {
   grd.addColorStop(.82, 'rgba(20,20,20,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 512, 1024);
+  // solid white edge lines, worn
+  g.fillStyle = 'rgba(216,216,210,.75)';
+  g.fillRect(26, 0, 7, 1024);
+  g.fillRect(479, 0, 7, 1024);
+  // repair patches (darker fresh asphalt, rough edges)
+  for (let i = 0; i < 6; i++) {
+    const px = 30 + Math.random() * 440, py = Math.random() * 950;
+    const pw = 50 + Math.random() * 90, ph = 60 + Math.random() * 130;
+    g.fillStyle = `rgba(22,22,26,${.25 + Math.random() * .2})`;
+    g.beginPath();
+    g.ellipse(px, py, pw / 2, ph / 2, Math.random() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  // oil drips
+  for (let i = 0; i < 9; i++) {
+    const px = 60 + Math.random() * 390, py = Math.random() * 1000;
+    const r = 8 + Math.random() * 22;
+    const og = g.createRadialGradient(px, py, 1, px, py, r);
+    og.addColorStop(0, 'rgba(10,10,14,.5)');
+    og.addColorStop(1, 'rgba(10,10,14,0)');
+    g.fillStyle = og;
+    g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill();
+  }
+  // hairline cracks
+  g.strokeStyle = 'rgba(12,12,16,.55)';
+  g.lineWidth = 1.4;
+  for (let i = 0; i < 10; i++) {
+    let x = 30 + Math.random() * 450, y = Math.random() * 1024;
+    g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 8; s++) {
+      x += (Math.random() - .5) * 46; y += 18 + Math.random() * 34;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
   return finish(c, 1, 14);
 }
 

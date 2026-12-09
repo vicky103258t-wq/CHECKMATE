@@ -108,7 +108,7 @@ export class CarSystem {
       const northbound = i % 2 === 0;
       c.position.set(northbound ? -4.3 : 4.3, 0, -Z0() + 40 + i * 110);
       c.rotation.y = northbound ? 0 : Math.PI;
-      c.userData = { speed: 7 + Math.random() * 5, northbound };
+      Object.assign(c.userData, { speed: 7 + Math.random() * 5, northbound });
       scene.add(c);
       this.traffic.push(c);
     }
@@ -126,6 +126,34 @@ export class CarSystem {
   nearestEntry(playerPos) {
     const d = this.car.position.distanceTo(playerPos);
     return { dist: d, position: this.car.position.clone() };
+  }
+
+  /* closest parked or traffic car the player could jack */
+  nearestOther(playerPos) {
+    let best = null, bd = 1e9;
+    for (const c of [...this.parked, ...this.traffic]) {
+      const d = c.position.distanceTo(playerPos);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best ? { car: best, dist: bd } : null;
+  }
+
+  /* make another car the drivable hero; the old hero is parked in its place */
+  takeOver(c) {
+    const pi = this.parked.indexOf(c);
+    if (pi >= 0) this.parked.splice(pi, 1);
+    const ti = this.traffic.indexOf(c);
+    if (ti >= 0) this.traffic.splice(ti, 1);
+    this.parked.push(this.car);
+    this.car = c;
+    this.pos.set(c.position.x, c.position.y, c.position.z);
+    this.heading = c.rotation.y;
+    this.vel.set(0, 0);
+    this.speed = 0;
+    c.add(this.beam, this.beamTarget);
+    this.beam.position.set(0, 0.9, 2.0);
+    this.beamTarget.position.set(0, 0.2, 14);
+    this.beam.target = this.beamTarget;
   }
 
   get nearRadius() { return 5.5; }
@@ -149,7 +177,7 @@ export class CarSystem {
       const lim = Z0();
       if (c.position.z > lim) c.position.z = -lim;
       if (c.position.z < -lim) c.position.z = lim;
-      for (const w of c.userData.wheels || []) w.rotation.x -= c.userData.speed * dir * dt * 2.2;
+      for (const w of c.userData.wheels || []) w.rotation.x -= THREE.MathUtils.clamp(c.userData.speed * dir * dt * 2.2, -0.38, 0.38);
     }
 
     /* ---------------- hero car physics ---------------- */
@@ -218,7 +246,8 @@ export class CarSystem {
     car.position.copy(this.pos);
     car.rotation.y = this.heading;
     const spin = this.active ? this.speed : 0;
-    for (const w of car.userData.wheels || []) w.rotation.x -= spin * dt * 2.2;
+    const spinStep = THREE.MathUtils.clamp(spin * dt * 2.2, -0.38, 0.38); // cap so fast spin doesn't strobe
+    for (const w of car.userData.wheels || []) w.rotation.x -= spinStep;
     for (const w of car.userData.wheels.slice(0, 2) || []) w.rotation.y = -this.steer;
 
     // traffic <-> hero car simple push

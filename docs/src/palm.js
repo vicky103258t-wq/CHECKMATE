@@ -164,5 +164,16 @@ export function animatePalms(palms, t) {
     const ph = p.userData.phase;
     c.rotation.z = Math.sin(t * 0.9 + ph) * 0.045;
     c.rotation.x = Math.cos(t * 0.7 + ph * 1.3) * 0.035;
+    /* per-frond flutter: each leaf trembles on its own phase so the crown
+       ripples like a real palm instead of rocking as one plastic piece */
+    let i = 0;
+    for (const f of c.children) {
+      if (!f.isMesh) continue;
+      const fp = (f.userData.ph ??= Math.random() * Math.PI * 2);
+      if (f.userData.bz === undefined) { f.userData.bz = f.rotation.z; f.userData.bx = f.rotation.x; }
+      f.rotation.z = f.userData.bz + Math.sin(t * (1.6 + (i % 3) * 0.35) + fp) * 0.022;
+      f.rotation.x = f.userData.bx + Math.cos(t * 1.1 + fp * 1.7) * 0.016;
+      i++;
+    }
   }
 }

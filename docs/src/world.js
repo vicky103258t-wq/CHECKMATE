@@ -313,15 +313,54 @@ export function buildWorld(scene, renderer, loading) {
     canopy.castShadow = true;
     hotelGroup.add(canopy);
 
+    /* ---- real entrance: framed double door, step, wall sconces ---- */
+    const doorFrame = new THREE.Group();
+    const fx = -34 + d / 2 + 0.08; // road-facing wall surface
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x241b26, roughness: .55, metalness: .3 });
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0x3a2d22, roughness: .5, metalness: .15 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x18202c, roughness: .1, metalness: .6 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 2.6), frameMat);
+    frame.position.set(fx, 1.7, b.position.z);
+    doorFrame.add(frame);
+    for (const side of [-0.62, 0.62]) {
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.9, 1.06), doorMat);
+      leaf.position.set(fx + 0.06, 1.45, b.position.z + side);
+      doorFrame.add(leaf);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.72), glassMat);
+      pane.position.set(fx + 0.16, 2.0, b.position.z + side);
+      doorFrame.add(pane);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 6), new THREE.MeshStandardMaterial({ color: 0xc9a23a, roughness: .3, metalness: .9 }));
+      handle.rotation.x = Math.PI / 2;
+      handle.position.set(fx + 0.18, 1.4, b.position.z + side * 0.32);
+      doorFrame.add(handle);
+    }
+    const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 3.2), new THREE.MeshStandardMaterial({ color: 0x8f887c, roughness: .9 }));
+    step.position.set(fx + 0.75, 0.1, b.position.z);
+    step.receiveShadow = true;
+    doorFrame.add(step);
+    for (const side of [-1.7, 1.7]) {
+      const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0xffd9a0, emissiveIntensity: 1.2 }));
+      sconce.position.set(fx + 0.12, 2.9, b.position.z + side);
+      doorFrame.add(sconce);
+    }
+    hotelGroup.add(doorFrame);
+
     idx++;
   }
 
   /* ================= PALMS ================= */
   const palms = [];
+  const sandMatPit = new THREE.MeshStandardMaterial({ map: sandTexture(), roughness: .97 });
+  const pitGeo = new THREE.CylinderGeometry(1.25, 1.45, 0.1, 14);
   const addPalm = (x, z, s = 0.9 + Math.random() * 0.5) => {
     const p = createPalm(s);
     p.position.set(x + (Math.random() - .5), 0, z + (Math.random() - .5) * 2);
     p.rotation.y = Math.random() * Math.PI * 2;
+    /* sandy planting pit at the base so trees don't sit on bare pavement */
+    const pit = new THREE.Mesh(pitGeo, sandMatPit);
+    pit.position.set(p.position.x, 0.26, p.position.z);
+    pit.receiveShadow = true;
+    group.add(pit);
     group.add(p);
     palms.push(p);
     addCollider(p.position.x, p.position.z, 0.45, 0.45);
